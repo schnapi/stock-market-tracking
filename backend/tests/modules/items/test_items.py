@@ -1,5 +1,6 @@
 import uuid
 
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session
 
@@ -7,6 +8,7 @@ from app.core.config import settings
 from tests.modules.items.item_fixtures import create_random_item
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_create_item(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
@@ -24,6 +26,7 @@ def test_create_item(
     assert "owner_id" in content
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_read_item(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -40,6 +43,7 @@ def test_read_item(
     assert content["owner_id"] == str(item.owner_id)
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_read_item_not_found(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
@@ -52,6 +56,7 @@ def test_read_item_not_found(
     assert content["detail"] == "Item not found"
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_read_item_not_enough_permissions(
     client: TestClient, normal_user_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -65,6 +70,7 @@ def test_read_item_not_enough_permissions(
     assert content["detail"] == "Not enough permissions"
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_read_items(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -79,6 +85,7 @@ def test_read_items(
     assert len(content["data"]) >= 2
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_update_item(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -97,6 +104,7 @@ def test_update_item(
     assert content["owner_id"] == str(item.owner_id)
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_update_item_not_found(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
@@ -111,6 +119,7 @@ def test_update_item_not_found(
     assert content["detail"] == "Item not found"
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_update_item_not_enough_permissions(
     client: TestClient, normal_user_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -126,6 +135,7 @@ def test_update_item_not_enough_permissions(
     assert content["detail"] == "Not enough permissions"
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_delete_item(
     client: TestClient, superuser_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -139,6 +149,7 @@ def test_delete_item(
     assert content["message"] == "Item deleted successfully"
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_delete_item_not_found(
     client: TestClient, superuser_token_headers: dict[str, str]
 ) -> None:
@@ -151,6 +162,7 @@ def test_delete_item_not_found(
     assert content["detail"] == "Item not found"
 
 
+@pytest.mark.skip(reason="Items API is disabled")
 def test_delete_item_not_enough_permissions(
     client: TestClient, normal_user_token_headers: dict[str, str], db: Session
 ) -> None:
@@ -162,3 +174,19 @@ def test_delete_item_not_enough_permissions(
     assert response.status_code == 403
     content = response.json()
     assert content["detail"] == "Not enough permissions"
+
+
+@pytest.mark.parametrize(
+    ("method", "path"),
+    [
+        ("GET", "/items/"),
+        ("GET", "/items/1"),
+        ("POST", "/items/"),
+        ("PUT", "/items/1"),
+        ("DELETE", "/items/1"),
+    ],
+)
+def test_items_api_is_disabled(client: TestClient, method: str, path: str) -> None:
+    response = client.request(method, f"{settings.API_V1_STR}{path}")
+
+    assert response.status_code == 404
