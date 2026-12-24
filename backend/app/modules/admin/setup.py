@@ -5,7 +5,9 @@ from app.core.config import settings
 from app.core.db import engine
 from app.modules.admin.authentication import AdminAuthenticationBackend
 from app.modules.admin.authorization import SuperuserAuthorizationBackend
-from app.modules.admin.views import ItemAdmin, UserAdmin
+from app.modules.admin.views import UserAdmin
+
+# from app.modules.admin.views import ItemAdmin
 
 
 def setup_admin(app: FastAPI) -> Admin | None:
@@ -21,5 +23,5 @@ def setup_admin(app: FastAPI) -> Admin | None:
         authorization_backend=SuperuserAuthorizationBackend(),
     )
     admin.add_view(UserAdmin)
-    admin.add_view(ItemAdmin)
+    # admin.add_view(ItemAdmin)
     return admin
