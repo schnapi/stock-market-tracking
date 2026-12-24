@@ -1,5 +1,5 @@
 {
-  "name": "fastapi-full-stack-template",
+  "name": "stock-market-tracking",
   "private": true,
   "workspaces": [
     "frontend",

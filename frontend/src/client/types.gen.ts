@@ -35,6 +35,18 @@ export type Body_login_login_access_token = {
 };
 
 /**
+ * ErrorModel
+ */
+export type ErrorModel = {
+    /**
+     * Detail
+     */
+    detail: string | {
+        [key: string]: string;
+    };
+};
+
+/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -122,6 +134,16 @@ export type NewsFindingsPublic = {
      * Count
      */
     count: number;
+};
+
+/**
+ * OAuth2AuthorizeResponse
+ */
+export type OAuth2AuthorizeResponse = {
+    /**
+     * Authorization Url
+     */
+    authorization_url: string;
 };
 
 /**
@@ -488,6 +510,80 @@ export type WatchlistsPublic = {
      * Count
      */
     count: number;
+};
+
+export type loginOauthGoogleGoogleAuthorizeData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Scopes
+         */
+        scopes?: Array<string>;
+    };
+    url: '/api/v1/login/google/authorize';
+};
+
+export type loginOauthGoogleGoogleAuthorizeErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type loginOauthGoogleGoogleAuthorizeError = loginOauthGoogleGoogleAuthorizeErrors[keyof loginOauthGoogleGoogleAuthorizeErrors];
+
+export type loginOauthGoogleGoogleAuthorizeResponses = {
+    /**
+     * Successful Response
+     */
+    200: OAuth2AuthorizeResponse;
+};
+
+export type loginOauthGoogleGoogleAuthorizeResponse = loginOauthGoogleGoogleAuthorizeResponses[keyof loginOauthGoogleGoogleAuthorizeResponses];
+
+export type loginOauthGoogleGoogleCallbackData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Code
+         */
+        code?: string | null;
+        /**
+         * Code Verifier
+         */
+        code_verifier?: string | null;
+        /**
+         * State
+         */
+        state?: string | null;
+        /**
+         * Error
+         */
+        error?: string | null;
+    };
+    url: '/api/v1/login/google/callback';
+};
+
+export type loginOauthGoogleGoogleCallbackErrors = {
+    /**
+     * Bad Request
+     */
+    400: ErrorModel;
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type loginOauthGoogleGoogleCallbackError = loginOauthGoogleGoogleCallbackErrors[keyof loginOauthGoogleGoogleCallbackErrors];
+
+export type loginOauthGoogleGoogleCallbackResponses = {
+    /**
+     * Successful Response
+     */
+    200: unknown;
 };
 
 export type loginLoginAccessTokenData = {
