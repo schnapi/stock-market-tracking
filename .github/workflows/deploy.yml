@@ -1,11 +1,11 @@
 name: Deploy
 
 on:
-  push:
-    branches:
-      - master
-    paths-ignore:
-      - release-notes.md
+  # push:
+  #   branches:
+  #     - master
+  #   paths-ignore:
+  #     - release-notes.md
   workflow_dispatch:
 
 permissions:
