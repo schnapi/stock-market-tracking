@@ -1,0 +1,1 @@
+"""News research module tests."""
