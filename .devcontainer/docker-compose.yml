@@ -1,0 +1,38 @@
+services:
+  db:
+    ports:
+      - "127.0.0.1:5432:5432"
+
+  adminer:
+    ports:
+      - "127.0.0.1:8080:8080"
+
+  backend:
+    command: ["sleep", "infinity"]
+    working_dir: /workspace
+    volumes:
+      - .:/workspace:cached
+    ports:
+      - "127.0.0.1:8000:8000"
+    healthcheck:
+      disable: true
+    environment:
+      FASTAPI_ENV: development
+      SMTP_HOST: mailpit
+      SMTP_PORT: "1025"
+      SMTP_TLS: "false"
+
+  frontend:
+    image: oven/bun:1
+    working_dir: /workspace
+    command: ["sh", "-c", "bun install --frozen-lockfile && bun run dev --host 0.0.0.0"]
+    volumes:
+      - .:/workspace:cached
+    ports:
+      - "127.0.0.1:5173:5173"
+
+  mailpit:
+    image: axllent/mailpit
+    ports:
+      - "127.0.0.1:8025:8025"
+      - "127.0.0.1:1025:1025"

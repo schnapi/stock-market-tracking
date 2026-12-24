@@ -1,0 +1,62 @@
+{
+    "name": "Full Stack FastAPI",
+    "dockerComposeFile": [
+        "../compose.yml",
+        "docker-compose.yml"
+    ],
+    "service": "backend",
+    "features": {
+        "ghcr.io/raine-works/devcontainer-features/bun:1": {}
+    },
+    "runServices": [
+        "db",
+        "adminer",
+        "backend",
+        "mailpit",
+        "frontend"
+    ],
+    "workspaceFolder": "/workspace",
+    "remoteUser": "app",
+    "updateRemoteUserUID": true,
+    "remoteEnv": {
+        "PATH": "/workspace/.venv/bin:${containerEnv:PATH}"
+    },
+    "shutdownAction": "stopCompose",
+    "forwardPorts": [
+        8000,
+        "frontend:5173"
+    ],
+    "portsAttributes": {
+        "8000": {
+            "label": "FastAPI",
+            "onAutoForward": "notify"
+        },
+        "5173": {
+            "label": "Frontend",
+            "onAutoForward": "notify"
+        }
+    },
+    "postCreateCommand": "uv sync --frozen --all-packages && uv run prek install -f && cd backend && uv run --frozen bash scripts/prestart.sh",
+    "customizations": {
+        "vscode": {
+            "extensions": [
+                "FastAPILabs.fastapi-vscode",
+                "astral-sh.ty",
+                "biomejs.biome",
+                "bradlc.vscode-tailwindcss",
+                "charliermarsh.ruff",
+                "docker.docker",
+                "github.vscode-github-actions",
+                "ms-playwright.playwright",
+                "ms-python.debugpy",
+                "ms-python.python",
+                "tombi-toml.tombi",
+                "mhutchie.git-graph",
+                "mk12.better-git-line-blame"
+            ],
+            "settings": {
+                "python.defaultInterpreterPath": "/workspace/.venv/bin/python"
+            }
+        }
+    }
+}
