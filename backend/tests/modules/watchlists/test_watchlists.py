@@ -1,3 +1,5 @@
+import uuid
+
 from fastapi.testclient import TestClient
 
 from app.core.config import settings
@@ -66,3 +68,62 @@ def test_watchlist_requires_authentication(client: TestClient) -> None:
         json={"name": "Energy", "query": "oil market"},
     )
     assert response.status_code == 401
+
+
+def test_watchlist_update_delete_and_missing_records(
+    client: TestClient,
+    normal_user_token_headers: dict[str, str],
+) -> None:
+    created = client.post(
+        f"{settings.API_V1_STR}/watchlists/",
+        headers=normal_user_token_headers,
+        json={"name": "Temporary list", "query": "temporary market"},
+    )
+    watchlist_id = created.json()["id"]
+    missing_id = uuid.uuid4()
+
+    list_response = client.get(
+        f"{settings.API_V1_STR}/watchlists/",
+        headers=normal_user_token_headers,
+    )
+    assert list_response.status_code == 200
+    assert any(item["id"] == watchlist_id for item in list_response.json()["data"])
+
+    update_response = client.patch(
+        f"{settings.API_V1_STR}/watchlists/{watchlist_id}",
+        headers=normal_user_token_headers,
+        json={"name": "Updated list", "is_active": False},
+    )
+    assert update_response.status_code == 200
+    assert update_response.json()["name"] == "Updated list"
+    assert update_response.json()["is_active"] is False
+
+    assert (
+        client.get(
+            f"{settings.API_V1_STR}/watchlists/{missing_id}",
+            headers=normal_user_token_headers,
+        ).status_code
+        == 404
+    )
+    assert (
+        client.patch(
+            f"{settings.API_V1_STR}/watchlists/{missing_id}",
+            headers=normal_user_token_headers,
+            json={"name": "Missing"},
+        ).status_code
+        == 404
+    )
+    assert (
+        client.delete(
+            f"{settings.API_V1_STR}/watchlists/{missing_id}",
+            headers=normal_user_token_headers,
+        ).status_code
+        == 404
+    )
+
+    delete_response = client.delete(
+        f"{settings.API_V1_STR}/watchlists/{watchlist_id}",
+        headers=normal_user_token_headers,
+    )
+    assert delete_response.status_code == 200
+    assert delete_response.json() == {"message": "Watchlist deleted"}
