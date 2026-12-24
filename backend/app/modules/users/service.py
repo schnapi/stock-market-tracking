@@ -8,6 +8,8 @@ from app.core.email import send_email
 from app.core.security import get_password_hash
 from app.modules.users.email import generate_new_account_email
 from app.modules.users.models import User, UserCreate, UserUpdate, UserUpdateMe
+from app.modules.watchlists.defaults import build_default_watchlists
+from app.modules.watchlists.models import Watchlist
 
 
 class UserAlreadyExistsError(Exception):
@@ -29,6 +31,13 @@ def create_user_record(*, session: Session, user_create: UserCreate) -> User:
         update={"hashed_password": get_password_hash(user_create.password)},
     )
     session.add(db_user)
+    session.flush()
+    existing_queries = set(
+        session.exec(
+            select(Watchlist.query).where(Watchlist.owner_id == db_user.id)
+        ).all()
+    )
+    session.add_all(build_default_watchlists(db_user.id, existing_queries))
     session.commit()
     session.refresh(db_user)
     return db_user

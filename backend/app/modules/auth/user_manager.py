@@ -11,6 +11,7 @@ from fastapi_users.authentication import (
 )
 from fastapi_users_db_sqlalchemy import SQLAlchemyUserDatabase
 from sqlalchemy.ext.asyncio import AsyncSession, async_sessionmaker, create_async_engine
+from sqlmodel import select
 from starlette.concurrency import run_in_threadpool
 from starlette.requests import Request
 
@@ -19,6 +20,8 @@ from app.core.email import send_email
 from app.core.security import password_helper
 from app.modules.auth.email import generate_reset_password_email
 from app.modules.users.models import OAuthAccount, User
+from app.modules.watchlists.defaults import build_default_watchlists
+from app.modules.watchlists.models import Watchlist
 
 async_engine = create_async_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 async_session_maker = async_sessionmaker(async_engine, expire_on_commit=False)
@@ -45,6 +48,24 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
     )
     verification_token_secret = settings.SECRET_KEY
 
+    def __init__(
+        self,
+        user_db: SQLAlchemyUserDatabase[User, uuid.UUID],
+        session: AsyncSession,
+    ) -> None:
+        super().__init__(user_db, password_helper=password_helper)
+        self.session = session
+
+    async def on_after_register(
+        self, user: User, request: Request | None = None
+    ) -> None:
+        del request
+        result = await self.session.scalars(
+            select(Watchlist.query).where(Watchlist.owner_id == user.id)
+        )
+        self.session.add_all(build_default_watchlists(user.id, set(result.all())))
+        await self.session.commit()
+
     async def on_after_forgot_password(
         self, user: User, token: str, request: Request | None = None
     ) -> None:
@@ -63,7 +84,7 @@ class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
 async def get_user_manager(
     user_db: Annotated[SQLAlchemyUserDatabase[User, uuid.UUID], Depends(get_user_db)],
 ) -> AsyncGenerator[UserManager]:
-    yield UserManager(user_db, password_helper=password_helper)
+    yield UserManager(user_db, user_db.session)
 
 
 UserManagerDep = Annotated[UserManager, Depends(get_user_manager)]

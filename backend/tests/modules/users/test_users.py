@@ -10,6 +10,8 @@ from app.core.config import settings
 from app.core.security import verify_password
 from app.modules.users.models import User, UserCreate
 from app.modules.users.service import create_user, get_user_by_email
+from app.modules.watchlists.defaults import DEFAULT_WATCHLISTS
+from app.modules.watchlists.models import Watchlist
 from tests.helpers import random_email, random_lower_string
 from tests.modules.users.user_fixtures import create_random_user
 
@@ -75,6 +77,12 @@ def test_create_user_new_email(
         user = get_user_by_email(session=db, email=username)
         assert user
         assert user.email == created_user["email"]
+        watchlists = db.exec(
+            select(Watchlist).where(Watchlist.owner_id == user.id)
+        ).all()
+        assert {(watchlist.name, watchlist.query) for watchlist in watchlists} == set(
+            DEFAULT_WATCHLISTS
+        )
 
 
 def test_get_existing_user_as_superuser(

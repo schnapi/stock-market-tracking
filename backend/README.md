@@ -31,6 +31,9 @@ The backend includes a user-owned watchlist and news research workflow. Users
 create a watchlist with a search query, start a research job, and read the
 discovered news findings with source links and short summaries.
 
+New users receive default watchlists for Nvidia, Google, Meta, Apple, and
+Amazon. A database migration adds any missing defaults for existing users.
+
 ### How research works
 
 1. An authenticated user creates a watchlist, for example `TSMC supply chain`.
