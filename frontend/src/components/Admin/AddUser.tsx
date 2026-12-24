@@ -72,7 +72,8 @@ const AddUser = () => {
   })
 
   const mutation = useMutation({
-    mutationFn: (data: UserCreate) => UsersService.createUser({ body: data }),
+    mutationFn: (data: UserCreate) =>
+      UsersService.createUserRoute({ body: data }),
     onSuccess: () => {
       showSuccessToast("User created successfully")
       form.reset()

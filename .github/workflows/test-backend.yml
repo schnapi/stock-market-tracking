@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
+      POSTGRES_PASSWORD: github-actions
+      DATABASE_URL: postgresql://postgres:github-actions@localhost:5432/app
       PUBLISH_COVERAGE: >-
         ${{ github.event.repository.visibility == 'public' &&
         (github.repository == 'fastapi/full-stack-fastapi-template' || vars.ARTIFACT_VIEWER_ENABLED == 'true') }}
