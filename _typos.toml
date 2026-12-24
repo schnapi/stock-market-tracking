@@ -1,0 +1,7 @@
+[files]
+extend-exclude = [".env"]
+
+[default.extend-words]
+alls = "alls"
+certifi = "certifi"
+selectin = "selectin"

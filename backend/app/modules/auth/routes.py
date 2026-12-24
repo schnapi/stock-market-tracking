@@ -4,14 +4,17 @@ from fastapi import APIRouter, Depends, HTTPException
 from fastapi.responses import HTMLResponse, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi_users import exceptions as fastapi_users_exceptions
+from fastapi_users.router.oauth import get_oauth_router
 from fastapi_users.schemas import BaseUserUpdate
 
+from app.core.config import settings
 from app.core.db import SessionDep
 from app.modules.auth.dependencies import (
     CurrentUser,
     get_current_active_superuser,
 )
 from app.modules.auth.email import generate_reset_password_email
+from app.modules.auth.google_oauth import google_auth_backend, google_oauth_client
 from app.modules.auth.models import Message, NewPassword, Token
 from app.modules.auth.password_reset import (
     generate_password_reset_token,
@@ -21,11 +24,35 @@ from app.modules.auth.user_manager import (
     UserManagerDep,
     auth_backend,
     get_jwt_strategy,
+    get_user_manager,
 )
 from app.modules.users.models import UserPublic
 from app.modules.users.service import get_user_by_email
 
 router = APIRouter(tags=["login"])
+
+if google_oauth_client is None:
+
+    @router.get("/login/google/authorize", include_in_schema=False)
+    async def google_oauth_not_configured() -> None:
+        raise HTTPException(
+            status_code=503,
+            detail="Google login is not configured",
+        )
+
+else:
+    router.include_router(
+        get_oauth_router(
+            google_oauth_client,
+            google_auth_backend,
+            get_user_manager,
+            state_secret=settings.SECRET_KEY,
+            associate_by_email=True,
+            is_verified_by_default=True,
+            csrf_token_cookie_secure=settings.FASTAPI_ENV != "development",
+        ),
+        prefix="/login/google",
+    )
 
 
 @router.post("/login/access-token", response_model=Token)

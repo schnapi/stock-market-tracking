@@ -16,7 +16,7 @@ from app.core.db import get_db
 from app.initial_data import init_db
 from app.main import app as fastapi_app
 from app.modules.auth.user_manager import get_user_db
-from app.modules.users.models import User
+from app.modules.users.models import OAuthAccount, User
 from tests.helpers import get_superuser_token_headers
 from tests.modules.users.user_fixtures import authentication_token_from_email
 
@@ -43,7 +43,7 @@ def db(tmp_path_factory: pytest.TempPathFactory) -> Generator[Session]:
 
     async def get_test_user_db():
         async with async_test_session_maker() as session:
-            yield SQLAlchemyUserDatabase(session, User)
+            yield SQLAlchemyUserDatabase(session, User, OAuthAccount)
 
     SQLModel.metadata.create_all(test_engine)
     fastapi_app.dependency_overrides[get_db] = get_test_db

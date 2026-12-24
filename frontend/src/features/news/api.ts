@@ -15,7 +15,6 @@ async function unwrapResponse<T>(
     return (await responsePromise).data
   } catch (error) {
     if (error instanceof AxiosError) {
-      handleUnauthorizedStatus(error.response?.status)
       const body: unknown = error.response?.data
       const detail =
         body && typeof body === "object" && "detail" in body

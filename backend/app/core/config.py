@@ -29,6 +29,8 @@ class Settings(BaseSettings):
 
     PROJECT_NAME: str
     SENTRY_DSN: HttpUrl | None = None
+    GOOGLE_OAUTH_CLIENT_ID: str | None = None
+    GOOGLE_OAUTH_CLIENT_SECRET: str | None = None
     DATABASE_URL: PostgresDsn
 
     @field_validator("DATABASE_URL", mode="before")
@@ -55,6 +57,14 @@ class Settings(BaseSettings):
             self.EMAILS_FROM_NAME = self.PROJECT_NAME
         if self.SQLADMIN_ENABLED is None:
             self.SQLADMIN_ENABLED = self.FASTAPI_ENV == "development"
+        return self
+
+    @model_validator(mode="after")
+    def _validate_google_oauth_credentials(self) -> Self:
+        if bool(self.GOOGLE_OAUTH_CLIENT_ID) != bool(self.GOOGLE_OAUTH_CLIENT_SECRET):
+            raise ValueError(
+                "GOOGLE_OAUTH_CLIENT_ID and GOOGLE_OAUTH_CLIENT_SECRET must be set together"
+            )
         return self
 
     EMAIL_RESET_TOKEN_EXPIRE_HOURS: int = 48

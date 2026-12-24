@@ -109,6 +109,12 @@ The tracked `.env` file contains local development defaults, passwords, and othe
 
 Do not store deployment secrets in `.env`. Configure them as described in the [FastAPI Cloud deployment guide](./deployment.md) or the [Docker Compose deployment guide](./deployment-docker-compose.md).
 
+### Google Sign-In
+
+Set `GOOGLE_OAUTH_CLIENT_ID` and `GOOGLE_OAUTH_CLIENT_SECRET` in `.env` to enable Google sign-in. Create a Google OAuth client for a web application and add the backend callback URI as an authorized redirect URI. For local development, this is `http://localhost:8000/api/v1/login/google/callback`. The Google account must provide a verified email address.
+
+For deployments, use the public backend origin in the callback URI, ending in `/api/v1/login/google/callback`, and store the client secret in the deployment's secret configuration.
+
 ## Pre-commit Hooks and Code Linting
 
 The project uses [prek](https://prek.j178.dev/), a modern alternative to [pre-commit](https://pre-commit.com/), for code linting and formatting.
