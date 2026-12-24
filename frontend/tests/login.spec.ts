@@ -111,7 +111,34 @@ test("Redirects to /login when token is wrong", async ({ page }) => {
   await page.evaluate(() => {
     localStorage.setItem("access_token", "invalid_token")
   })
+  await page.route("**/api/v1/users/me", async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ detail: "Not authenticated" }),
+    })
+  })
   await page.goto("/settings")
+  await page.waitForURL("/login")
+  await expect(page).toHaveURL("/login")
+})
+
+test("Redirects from route loaders when the session is unauthorized", async ({
+  page,
+}) => {
+  await page.goto("/login")
+  await page.evaluate(() => {
+    localStorage.setItem("access_token", "expired_token")
+  })
+  await page.route("**/api/v1/users/me", async (route) => {
+    await route.fulfill({
+      status: 401,
+      contentType: "application/json",
+      body: JSON.stringify({ detail: "Not authenticated" }),
+    })
+  })
+
+  await page.goto("/admin")
   await page.waitForURL("/login")
   await expect(page).toHaveURL("/login")
 })

@@ -13,8 +13,10 @@ export function clearAccessToken() {
 }
 
 export function handleUnauthorizedStatus(status?: number) {
-  if (status === 401 || status === 403) {
+  if (status === 401) {
     clearAccessToken()
-    window.location.href = "/login"
+    if (window.location.pathname !== "/login") {
+      window.location.replace("/login")
+    }
   }
 }

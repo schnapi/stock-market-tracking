@@ -8,6 +8,7 @@ import {
   type UserRegister,
   UsersService,
 } from "@/client"
+import { client } from "@/client/client.gen"
 import { clearAccessToken, getAccessToken, saveAccessToken } from "@/lib/auth"
 import { handleError } from "@/utils"
 import useCustomToast from "./useCustomToast"
@@ -25,6 +26,7 @@ const useAuth = () => {
     queryKey: ["currentUser"],
     queryFn: async () => (await UsersService.readUserMe()).data,
     enabled: isLoggedIn(),
+    retry: false,
   })
 
   const signUpMutation = useMutation({
@@ -54,6 +56,41 @@ const useAuth = () => {
     onError: handleError.bind(showErrorToast),
   })
 
+  const googleLoginMutation = useMutation({
+    mutationFn: async () => {
+      const response = await fetch(
+        client.buildUrl({ url: "/api/v1/login/google/authorize" }),
+        { credentials: "include" },
+      )
+
+      if (!response.ok) {
+        const body: unknown = await response.json().catch(() => undefined)
+        const detail =
+          body && typeof body === "object" && "detail" in body
+            ? body.detail
+            : undefined
+        throw new Error(
+          typeof detail === "string"
+            ? detail
+            : "Could not start Google sign-in",
+        )
+      }
+
+      const body: unknown = await response.json()
+      if (
+        typeof body !== "object" ||
+        body === null ||
+        !("authorization_url" in body) ||
+        typeof body.authorization_url !== "string"
+      ) {
+        throw new Error("Invalid Google sign-in response")
+      }
+      return body.authorization_url
+    },
+    onSuccess: (authorizationUrl) => window.location.assign(authorizationUrl),
+    onError: handleError.bind(showErrorToast),
+  })
+
   const logout = () => {
     clearAccessToken()
     navigate({ to: "/login" })
@@ -62,6 +99,7 @@ const useAuth = () => {
   return {
     signUpMutation,
     loginMutation,
+    googleLoginMutation,
     logout,
     user,
   }

@@ -9,6 +9,7 @@ import { z } from "zod"
 
 import type { Body_login_login_access_token as AccessToken } from "@/client"
 import { AuthLayout } from "@/components/Common/AuthLayout"
+import { Button } from "@/components/ui/button"
 import {
   Form,
   FormControl,
@@ -51,7 +52,7 @@ export const Route = createFileRoute("/login")({
 })
 
 function Login() {
-  const { loginMutation } = useAuth()
+  const { googleLoginMutation, loginMutation } = useAuth()
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
@@ -127,6 +128,16 @@ function Login() {
             <LoadingButton type="submit" loading={loginMutation.isPending}>
               Log In
             </LoadingButton>
+            <Button
+              type="button"
+              variant="outline"
+              disabled={googleLoginMutation.isPending}
+              onClick={() => googleLoginMutation.mutate()}
+            >
+              {googleLoginMutation.isPending
+                ? "Redirecting to Google..."
+                : "Continue with Google"}
+            </Button>
           </div>
 
           <div className="text-center text-sm">

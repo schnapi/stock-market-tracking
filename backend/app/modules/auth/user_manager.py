@@ -18,7 +18,7 @@ from app.core.config import settings
 from app.core.email import send_email
 from app.core.security import password_helper
 from app.modules.auth.email import generate_reset_password_email
-from app.modules.users.models import User
+from app.modules.users.models import OAuthAccount, User
 
 async_engine = create_async_engine(str(settings.DATABASE_URL), pool_pre_ping=True)
 async_session_maker = async_sessionmaker(async_engine, expire_on_commit=False)
@@ -35,7 +35,7 @@ AsyncSessionDep = Annotated[AsyncSession, Depends(get_async_session)]
 async def get_user_db(
     session: AsyncSessionDep,
 ) -> AsyncGenerator[SQLAlchemyUserDatabase[User, uuid.UUID]]:
-    yield SQLAlchemyUserDatabase(session, User)
+    yield SQLAlchemyUserDatabase(session, User, OAuthAccount)
 
 
 class UserManager(UUIDIDMixin, BaseUserManager[User, uuid.UUID]):
