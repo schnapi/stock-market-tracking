@@ -1,5 +1,4 @@
 import { createFileRoute, Outlet, redirect } from "@tanstack/react-router"
-import { AxiosError } from "axios"
 import { UsersService } from "@/client"
 import { Footer } from "@/components/Common/Footer"
 import AppSidebar from "@/components/Sidebar/AppSidebar"
@@ -9,11 +8,7 @@ import {
   SidebarTrigger,
 } from "@/components/ui/sidebar"
 import { isLoggedIn } from "@/hooks/useAuth"
-import { clearAccessToken } from "@/lib/auth"
-
-function isUnauthorizedError(error: unknown) {
-  return error instanceof AxiosError && error.response?.status === 401
-}
+import { clearAccessToken, isUnauthorizedError } from "@/lib/auth"
 
 export const Route = createFileRoute("/_layout")({
   component: Layout,

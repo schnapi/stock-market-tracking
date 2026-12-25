@@ -4,6 +4,20 @@ export function getAccessToken() {
   return localStorage.getItem(ACCESS_TOKEN_KEY)
 }
 
+export function isUnauthorizedError(error: unknown) {
+  if (typeof error !== "object" || error === null || !("response" in error)) {
+    return false
+  }
+
+  const response = error.response
+  return (
+    typeof response === "object" &&
+    response !== null &&
+    "status" in response &&
+    response.status === 401
+  )
+}
+
 export function saveAccessToken(token: string) {
   localStorage.setItem(ACCESS_TOKEN_KEY, token)
 }
