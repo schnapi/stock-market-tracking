@@ -2,7 +2,7 @@
 
 import { type Client, type ClientMeta, type Options as Options2, type RequestResult, type ServerSentEventsResult, type TDataShape, urlSearchParamsBodySerializer } from './client';
 import { client } from './client.gen';
-import type { loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginOauthGoogleGoogleAuthorizeData, loginOauthGoogleGoogleAuthorizeErrors, loginOauthGoogleGoogleAuthorizeResponses, loginOauthGoogleGoogleCallbackData, loginOauthGoogleGoogleCallbackErrors, loginOauthGoogleGoogleCallbackResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, researchReadResearchFindingsData, researchReadResearchFindingsErrors, researchReadResearchFindingsResponses, researchReadResearchJobData, researchReadResearchJobErrors, researchReadResearchJobResponses, researchReadResearchJobsData, researchReadResearchJobsErrors, researchReadResearchJobsResponses, researchStartResearchJobData, researchStartResearchJobErrors, researchStartResearchJobResponses, researchStreamResearchJobData, researchStreamResearchJobErrors, researchStreamResearchJobResponses, usersCreateUserRouteData, usersCreateUserRouteErrors, usersCreateUserRouteResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserMeRouteData, usersUpdateUserMeRouteErrors, usersUpdateUserMeRouteResponses, usersUpdateUserRouteData, usersUpdateUserRouteErrors, usersUpdateUserRouteResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses, watchlistsCreateWatchlistRouteData, watchlistsCreateWatchlistRouteErrors, watchlistsCreateWatchlistRouteResponses, watchlistsDeleteWatchlistData, watchlistsDeleteWatchlistErrors, watchlistsDeleteWatchlistResponses, watchlistsReadWatchlistData, watchlistsReadWatchlistErrors, watchlistsReadWatchlistResponses, watchlistsReadWatchlistsData, watchlistsReadWatchlistsErrors, watchlistsReadWatchlistsResponses, watchlistsUpdateWatchlistRouteData, watchlistsUpdateWatchlistRouteErrors, watchlistsUpdateWatchlistRouteResponses } from './types.gen';
+import type { itemsCreateItemData, itemsCreateItemErrors, itemsCreateItemResponses, itemsDeleteItemData, itemsDeleteItemErrors, itemsDeleteItemResponses, itemsReadItemData, itemsReadItemErrors, itemsReadItemResponses, itemsReadItemsData, itemsReadItemsErrors, itemsReadItemsResponses, itemsUpdateItemData, itemsUpdateItemErrors, itemsUpdateItemResponses, loginLoginAccessTokenData, loginLoginAccessTokenErrors, loginLoginAccessTokenResponses, loginRecoverPasswordData, loginRecoverPasswordErrors, loginRecoverPasswordHtmlContentData, loginRecoverPasswordHtmlContentErrors, loginRecoverPasswordHtmlContentResponses, loginRecoverPasswordResponses, loginResetPasswordData, loginResetPasswordErrors, loginResetPasswordResponses, loginTestTokenData, loginTestTokenResponses, privateCreateUserData, privateCreateUserErrors, privateCreateUserResponses, researchReadResearchFindingsData, researchReadResearchFindingsErrors, researchReadResearchFindingsResponses, researchReadResearchJobData, researchReadResearchJobErrors, researchReadResearchJobResponses, researchReadResearchJobsData, researchReadResearchJobsErrors, researchReadResearchJobsResponses, researchStartResearchJobData, researchStartResearchJobErrors, researchStartResearchJobResponses, researchStreamResearchJobData, researchStreamResearchJobErrors, researchStreamResearchJobResponses, usersCreateUserRouteData, usersCreateUserRouteErrors, usersCreateUserRouteResponses, usersDeleteUserData, usersDeleteUserErrors, usersDeleteUserMeData, usersDeleteUserMeResponses, usersDeleteUserResponses, usersReadUserByIdData, usersReadUserByIdErrors, usersReadUserByIdResponses, usersReadUserMeData, usersReadUserMeResponses, usersReadUsersData, usersReadUsersErrors, usersReadUsersResponses, usersRegisterUserData, usersRegisterUserErrors, usersRegisterUserResponses, usersUpdatePasswordMeData, usersUpdatePasswordMeErrors, usersUpdatePasswordMeResponses, usersUpdateUserMeRouteData, usersUpdateUserMeRouteErrors, usersUpdateUserMeRouteResponses, usersUpdateUserRouteData, usersUpdateUserRouteErrors, usersUpdateUserRouteResponses, utilsHealthCheckData, utilsHealthCheckResponses, utilsTestEmailData, utilsTestEmailErrors, utilsTestEmailResponses, watchlistsCreateWatchlistRouteData, watchlistsCreateWatchlistRouteErrors, watchlistsCreateWatchlistRouteResponses, watchlistsDeleteWatchlistData, watchlistsDeleteWatchlistErrors, watchlistsDeleteWatchlistResponses, watchlistsReadWatchlistData, watchlistsReadWatchlistErrors, watchlistsReadWatchlistResponses, watchlistsReadWatchlistsData, watchlistsReadWatchlistsErrors, watchlistsReadWatchlistsResponses, watchlistsUpdateWatchlistRouteData, watchlistsUpdateWatchlistRouteErrors, watchlistsUpdateWatchlistRouteResponses } from './types.gen';
 
 export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends boolean = boolean, TResponse = unknown> = Options2<TData, ThrowOnError, TResponse> & {
     /**
@@ -17,36 +17,6 @@ export type Options<TData extends TDataShape = TDataShape, ThrowOnError extends 
      */
     meta?: keyof ClientMeta extends never ? Record<string, unknown> : ClientMeta;
 };
-
-export class Google {
-    /**
-     * Oauth:Google.Google.Authorize
-     */
-    public static authorize<ThrowOnError extends boolean = true>(options?: Options<loginOauthGoogleGoogleAuthorizeData, ThrowOnError>): RequestResult<loginOauthGoogleGoogleAuthorizeResponses, loginOauthGoogleGoogleAuthorizeErrors, ThrowOnError> {
-        return (options?.client ?? client).get<loginOauthGoogleGoogleAuthorizeResponses, loginOauthGoogleGoogleAuthorizeErrors, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/v1/login/google/authorize',
-            ...options
-        });
-    }
-    
-    /**
-     * Oauth:Google.Google.Callback
-     *
-     * The response varies based on the authentication backend used.
-     */
-    public static callback<ThrowOnError extends boolean = true>(options?: Options<loginOauthGoogleGoogleCallbackData, ThrowOnError>): RequestResult<loginOauthGoogleGoogleCallbackResponses, loginOauthGoogleGoogleCallbackErrors, ThrowOnError> {
-        return (options?.client ?? client).get<loginOauthGoogleGoogleCallbackResponses, loginOauthGoogleGoogleCallbackErrors, ThrowOnError>({
-            responseType: 'json',
-            url: '/api/v1/login/google/callback',
-            ...options
-        });
-    }
-}
-
-export class LoginOauthGoogle {
-    static google = Google;
-}
 
 export class LoginService {
     /**
@@ -64,7 +34,7 @@ export class LoginService {
             }
         });
     }
-    
+
     /**
      * Test Token
      */
@@ -76,7 +46,7 @@ export class LoginService {
             ...options
         });
     }
-    
+
     /**
      * Recover Password
      */
@@ -87,7 +57,7 @@ export class LoginService {
             ...options
         });
     }
-    
+
     /**
      * Reset Password
      */
@@ -102,7 +72,7 @@ export class LoginService {
             }
         });
     }
-    
+
     /**
      * Recover Password Html Content
      */
@@ -114,8 +84,6 @@ export class LoginService {
             ...options
         });
     }
-    
-    static loginOauthGoogle = LoginOauthGoogle;
 }
 
 export class UsersService {
@@ -130,7 +98,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Create User Route
      */
@@ -146,7 +114,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Delete User Me
      */
@@ -158,7 +126,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Read User Me
      */
@@ -170,7 +138,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Update User Me Route
      */
@@ -186,7 +154,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Update Password Me
      */
@@ -202,7 +170,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Register User
      */
@@ -217,7 +185,7 @@ export class UsersService {
             }
         });
     }
-    
+
     /**
      * Delete User
      */
@@ -229,7 +197,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Read User By Id
      */
@@ -241,7 +209,7 @@ export class UsersService {
             ...options
         });
     }
-    
+
     /**
      * Update User Route
      */
@@ -273,7 +241,7 @@ export class UtilsService {
             ...options
         });
     }
-    
+
     /**
      * Health Check
      */
@@ -282,6 +250,76 @@ export class UtilsService {
             responseType: 'json',
             url: '/api/v1/utils/health-check/',
             ...options
+        });
+    }
+}
+
+export class ItemsService {
+    /**
+     * Read Items
+     */
+    public static readItems<ThrowOnError extends boolean = true>(options?: Options<itemsReadItemsData, ThrowOnError>): RequestResult<itemsReadItemsResponses, itemsReadItemsErrors, ThrowOnError> {
+        return (options?.client ?? client).get<itemsReadItemsResponses, itemsReadItemsErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/items/',
+            ...options
+        });
+    }
+
+    /**
+     * Create Item
+     */
+    public static createItem<ThrowOnError extends boolean = true>(options: Options<itemsCreateItemData, ThrowOnError>): RequestResult<itemsCreateItemResponses, itemsCreateItemErrors, ThrowOnError> {
+        return (options.client ?? client).post<itemsCreateItemResponses, itemsCreateItemErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/items/',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
+        });
+    }
+
+    /**
+     * Delete Item
+     */
+    public static deleteItem<ThrowOnError extends boolean = true>(options: Options<itemsDeleteItemData, ThrowOnError>): RequestResult<itemsDeleteItemResponses, itemsDeleteItemErrors, ThrowOnError> {
+        return (options.client ?? client).delete<itemsDeleteItemResponses, itemsDeleteItemErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/items/{id}',
+            ...options
+        });
+    }
+
+    /**
+     * Read Item
+     */
+    public static readItem<ThrowOnError extends boolean = true>(options: Options<itemsReadItemData, ThrowOnError>): RequestResult<itemsReadItemResponses, itemsReadItemErrors, ThrowOnError> {
+        return (options.client ?? client).get<itemsReadItemResponses, itemsReadItemErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/items/{id}',
+            ...options
+        });
+    }
+
+    /**
+     * Update Item
+     */
+    public static updateItem<ThrowOnError extends boolean = true>(options: Options<itemsUpdateItemData, ThrowOnError>): RequestResult<itemsUpdateItemResponses, itemsUpdateItemErrors, ThrowOnError> {
+        return (options.client ?? client).put<itemsUpdateItemResponses, itemsUpdateItemErrors, ThrowOnError>({
+            responseType: 'json',
+            security: [{ scheme: 'bearer', type: 'http' }],
+            url: '/api/v1/items/{id}',
+            ...options,
+            headers: {
+                'Content-Type': 'application/json',
+                ...options.headers
+            }
         });
     }
 }
@@ -298,7 +336,7 @@ export class WatchlistsService {
             ...options
         });
     }
-    
+
     /**
      * Create Watchlist Route
      */
@@ -314,7 +352,7 @@ export class WatchlistsService {
             }
         });
     }
-    
+
     /**
      * Delete Watchlist
      */
@@ -326,7 +364,7 @@ export class WatchlistsService {
             ...options
         });
     }
-    
+
     /**
      * Read Watchlist
      */
@@ -338,7 +376,7 @@ export class WatchlistsService {
             ...options
         });
     }
-    
+
     /**
      * Update Watchlist Route
      */
@@ -368,7 +406,7 @@ export class ResearchService {
             ...options
         });
     }
-    
+
     /**
      * Read Research Jobs
      */
@@ -380,7 +418,7 @@ export class ResearchService {
             ...options
         });
     }
-    
+
     /**
      * Read Research Job
      */
@@ -392,7 +430,7 @@ export class ResearchService {
             ...options
         });
     }
-    
+
     /**
      * Read Research Findings
      */
@@ -404,7 +442,7 @@ export class ResearchService {
             ...options
         });
     }
-    
+
     /**
      * Stream Research Job
      */

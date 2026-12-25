@@ -1,12 +1,9 @@
-import { createFileRoute, redirect } from "@tanstack/react-router"
+import { createFileRoute } from "@tanstack/react-router"
 
-// import { ItemsWorkspace } from "@/features/items/components/ItemsWorkspace"
+import { ItemsWorkspace } from "@/features/items/components/ItemsWorkspace"
 
 export const Route = createFileRoute("/_layout/items")({
-  beforeLoad: () => {
-    throw redirect({ to: "/" })
-  },
-  // component: ItemsWorkspace,
+  component: ItemsWorkspace,
   head: () => ({
     meta: [
       {
