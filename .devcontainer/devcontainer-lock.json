@@ -1,0 +1,9 @@
+{
+  "features": {
+    "ghcr.io/raine-works/devcontainer-features/bun:1": {
+      "version": "1.0.2",
+      "resolved": "ghcr.io/raine-works/devcontainer-features/bun@sha256:cb2e7d8f6ad2178a8b29c410e61bfe41b334444024ab5f8c0f51cae868412353",
+      "integrity": "sha256:cb2e7d8f6ad2178a8b29c410e61bfe41b334444024ab5f8c0f51cae868412353"
+    }
+  }
+}
