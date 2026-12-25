@@ -13,6 +13,8 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 5
     env:
+      SECRET_KEY: ci-only-secret-key
+      FIRST_SUPERUSER_PASSWORD: ci-only-password
       POSTGRES_PASSWORD: github-actions
       DATABASE_URL: postgresql://postgres:github-actions@localhost:5432/app
       PUBLISH_COVERAGE: >-
@@ -23,6 +25,8 @@ jobs:
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Create test environment
+        run: cp .env.example .env
       - name: Set up Python
         uses: actions/setup-python@v7.1.0
         with:

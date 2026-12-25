@@ -7,6 +7,15 @@
 
 ## Local Development
 
+From the repository root, copy the safe template to your local environment file:
+
+```console
+$ cp .env.example .env
+```
+
+Replace the placeholder passwords and secret key for local use. The root
+`.env` is ignored by Git; CI workflows use disposable test-only values.
+
 Run the backend locally and connect it to PostgreSQL in Docker Compose.
 
 From the project root, start PostgreSQL and Mailpit:

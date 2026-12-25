@@ -13,11 +13,17 @@ jobs:
   test-docker-compose:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    env:
+      SECRET_KEY: ci-only-secret-key
+      FIRST_SUPERUSER_PASSWORD: ci-only-password
+      POSTGRES_PASSWORD: github-actions
     steps:
       - name: Checkout
         uses: actions/checkout@v7.0.1
         with:
           persist-credentials: false
+      - name: Create test environment
+        run: cp .env.example .env
       - run: docker compose build
       - run: docker compose down -v --remove-orphans
       - run: docker compose run --rm backend bash scripts/prestart.sh
