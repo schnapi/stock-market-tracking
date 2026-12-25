@@ -45,7 +45,8 @@ updates:
       prefix: ⬆
     labels: [dependencies, internal]
     ignore:
-      - dependency-name: "@hey-api/openapi-ts"
+      - dependency-name: typescript
+        update-types: [version-update:semver-major]
     groups:
       npm-packages:
         patterns:
