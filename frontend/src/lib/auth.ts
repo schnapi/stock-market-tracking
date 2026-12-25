@@ -5,17 +5,25 @@ export function getAccessToken() {
 }
 
 export function isUnauthorizedError(error: unknown) {
-  if (typeof error !== "object" || error === null || !("response" in error)) {
+  if (typeof error !== "object" || error === null) {
     return false
   }
 
-  const response = error.response
-  return (
-    typeof response === "object" &&
-    response !== null &&
-    "status" in response &&
-    response.status === 401
-  )
+  if ("status" in error && error.status === 401) {
+    return true
+  }
+
+  if ("response" in error) {
+    const response = error.response
+    return (
+      typeof response === "object" &&
+      response !== null &&
+      "status" in response &&
+      response.status === 401
+    )
+  }
+
+  return false
 }
 
 export function saveAccessToken(token: string) {
