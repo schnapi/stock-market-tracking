@@ -34,6 +34,7 @@ You can also configure these environment variables as needed:
 * `SMTP_USER`: The SMTP server user.
 * `EMAILS_FROM_EMAIL`: The email account used to send emails.
 * `SENTRY_DSN`: The DSN for Sentry.
+* `VITE_TURNSTILE_SITE_KEY`: Cloudflare Turnstile's public site key.
 
 ### Secrets
 
@@ -46,6 +47,10 @@ export FIRST_SUPERUSER_PASSWORD="$(python -c 'import secrets; print(secrets.toke
 ```
 
 To use an authenticated email provider, also set `SMTP_PASSWORD`.
+To protect password login with Turnstile, set `TURNSTILE_SECRET_KEY` as a
+secret and `VITE_TURNSTILE_SITE_KEY` as a repository variable. Rebuild the
+backend image after changing the site key; never expose the secret key to the
+frontend.
 
 ## Deploy
 
@@ -73,6 +78,7 @@ In the repository, go to **Settings** > **Secrets and variables** > **Actions** 
 * `DOMAIN`
 * `PROJECT_NAME`
 * `FIRST_SUPERUSER`
+* `VITE_TURNSTILE_SITE_KEY` (Cloudflare Turnstile public site key)
 
 To enable emails, add these optional repository variables:
 
@@ -87,6 +93,7 @@ Add these repository secrets:
 * `POSTGRES_PASSWORD`
 * `SECRET_KEY`
 * `FIRST_SUPERUSER_PASSWORD`
+* `TURNSTILE_SECRET_KEY` (Cloudflare Turnstile secret key)
 
 To use an authenticated email provider, add the optional `SMTP_PASSWORD` repository secret.
 

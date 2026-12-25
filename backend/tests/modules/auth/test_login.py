@@ -1,6 +1,7 @@
 import re
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
+import pytest
 from fastapi.testclient import TestClient
 from pwdlib.hashers.bcrypt import BcryptHasher
 from sqlmodel import Session
@@ -8,10 +9,17 @@ from sqlmodel import Session
 from app.core.config import settings
 from app.core.security import get_password_hash, verify_password
 from app.modules.auth.password_reset import generate_password_reset_token
+from app.modules.auth.turnstile import TurnstileVerificationError
 from app.modules.users.models import User, UserCreate
 from app.modules.users.service import create_user
 from tests.helpers import random_email, random_lower_string
 from tests.modules.users.user_fixtures import user_authentication_headers
+
+
+@pytest.fixture(autouse=True)
+def configure_login_tests(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setattr(settings, "FASTAPI_ENV", "development")
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", None)
 
 
 def test_get_access_token(client: TestClient) -> None:
@@ -33,6 +41,123 @@ def test_get_access_token_incorrect_password(client: TestClient) -> None:
     }
     r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
     assert r.status_code == 400
+
+
+def test_get_access_token_requires_turnstile_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock()
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
+
+    with patch(
+        "app.modules.auth.routes.verify_turnstile_token",
+        verify_token,
+    ):
+        response = client.post(
+            f"{settings.API_V1_STR}/login/access-token",
+            data=login_data,
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Please complete the security check"
+    verify_token.assert_not_awaited()
+
+
+def test_get_access_token_rejects_invalid_turnstile_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock(return_value=False)
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
+
+    with patch(
+        "app.modules.auth.routes.verify_turnstile_token",
+        verify_token,
+    ):
+        response = client.post(
+            f"{settings.API_V1_STR}/login/access-token",
+            data=login_data,
+            headers={"X-Turnstile-Token": "invalid-token"},
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Security check failed"
+    verify_token.assert_awaited_once_with("invalid-token", "test-secret")
+
+
+def test_get_access_token_verification_error_fails_closed(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock(side_effect=TurnstileVerificationError)
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
+
+    with patch(
+        "app.modules.auth.routes.verify_turnstile_token",
+        verify_token,
+    ):
+        response = client.post(
+            f"{settings.API_V1_STR}/login/access-token",
+            data=login_data,
+            headers={"X-Turnstile-Token": "test-token"},
+        )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Login verification is temporarily unavailable"
+
+
+def test_get_access_token_rejects_unconfigured_production_captcha(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", None)
+    monkeypatch.setattr(settings, "FASTAPI_ENV", None)
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
+
+    response = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data=login_data,
+    )
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Login verification is not configured"
+
+
+def test_get_access_token_with_valid_turnstile_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock(return_value=True)
+    login_data = {
+        "username": settings.FIRST_SUPERUSER,
+        "password": settings.FIRST_SUPERUSER_PASSWORD,
+    }
+
+    with patch(
+        "app.modules.auth.routes.verify_turnstile_token",
+        verify_token,
+    ):
+        response = client.post(
+            f"{settings.API_V1_STR}/login/access-token",
+            data=login_data,
+            headers={"X-Turnstile-Token": "valid-token"},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["access_token"]
+    verify_token.assert_awaited_once_with("valid-token", "test-secret")
 
 
 def test_use_access_token(

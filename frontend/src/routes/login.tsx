@@ -4,11 +4,13 @@ import {
   Link as RouterLink,
   redirect,
 } from "@tanstack/react-router"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 
 import type { Body_login_login_access_token as AccessToken } from "@/client"
 import { AuthLayout } from "@/components/Common/AuthLayout"
+import { TurnstileWidget } from "@/components/Common/TurnstileWidget"
 import { Button } from "@/components/ui/button"
 import {
   Form,
@@ -53,6 +55,9 @@ export const Route = createFileRoute("/login")({
 
 function Login() {
   const { googleLoginMutation, loginMutation } = useAuth()
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
@@ -65,7 +70,17 @@ function Login() {
 
   const onSubmit = (data: FormData) => {
     if (loginMutation.isPending) return
-    loginMutation.mutate(data)
+    loginMutation.mutate(
+      { data, turnstileToken },
+      {
+        onSettled: () => {
+          if (turnstileSiteKey) {
+            setTurnstileToken(null)
+            setTurnstileResetKey((key) => key + 1)
+          }
+        },
+      },
+    )
   }
 
   return (
@@ -125,7 +140,19 @@ function Login() {
               )}
             />
 
-            <LoadingButton type="submit" loading={loginMutation.isPending}>
+            {turnstileSiteKey && (
+              <TurnstileWidget
+                key={turnstileResetKey}
+                siteKey={turnstileSiteKey}
+                onToken={setTurnstileToken}
+              />
+            )}
+
+            <LoadingButton
+              type="submit"
+              loading={loginMutation.isPending}
+              disabled={Boolean(turnstileSiteKey && !turnstileToken)}
+            >
               Log In
             </LoadingButton>
             <Button

@@ -17,6 +17,11 @@ const isLoggedIn = () => {
   return getAccessToken() !== null
 }
 
+type LoginInput = {
+  data: AccessToken
+  turnstileToken: string | null
+}
+
 const useAuth = () => {
   const navigate = useNavigate()
   const queryClient = useQueryClient()
@@ -41,9 +46,12 @@ const useAuth = () => {
     },
   })
 
-  const login = async (data: AccessToken) => {
+  const login = async ({ data, turnstileToken }: LoginInput) => {
     const response = await LoginService.loginAccessToken({
       body: data,
+      headers: turnstileToken
+        ? { "X-Turnstile-Token": turnstileToken }
+        : undefined,
     })
     saveAccessToken(response.data.access_token)
   }

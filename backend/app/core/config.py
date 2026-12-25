@@ -31,6 +31,7 @@ class Settings(BaseSettings):
     SENTRY_DSN: HttpUrl | None = None
     GOOGLE_OAUTH_CLIENT_ID: str | None = None
     GOOGLE_OAUTH_CLIENT_SECRET: str | None = None
+    TURNSTILE_SECRET_KEY: str | None = None
     DATABASE_URL: PostgresDsn
 
     @field_validator("DATABASE_URL", mode="before")

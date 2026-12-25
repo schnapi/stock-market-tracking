@@ -1,6 +1,7 @@
+import logging
 from typing import Annotated, Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi.responses import HTMLResponse, Response
 from fastapi.security import OAuth2PasswordRequestForm
 from fastapi_users import exceptions as fastapi_users_exceptions
@@ -20,6 +21,10 @@ from app.modules.auth.password_reset import (
     generate_password_reset_token,
     verify_password_reset_token,
 )
+from app.modules.auth.turnstile import (
+    TurnstileVerificationError,
+    verify_turnstile_token,
+)
 from app.modules.auth.user_manager import (
     UserManagerDep,
     auth_backend,
@@ -30,6 +35,7 @@ from app.modules.users.models import UserPublic
 from app.modules.users.service import get_user_by_email
 
 router = APIRouter(tags=["login"])
+logger = logging.getLogger(__name__)
 
 if google_oauth_client is None:
 
@@ -59,7 +65,35 @@ else:
 async def login_access_token(
     user_manager: UserManagerDep,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
+    request: Request,
 ) -> Response:
+    secret_key = settings.TURNSTILE_SECRET_KEY
+    if secret_key:
+        turnstile_token = request.headers.get("X-Turnstile-Token")
+        if not turnstile_token:
+            raise HTTPException(
+                status_code=400,
+                detail="Please complete the security check",
+            )
+        try:
+            verified = await verify_turnstile_token(turnstile_token, secret_key)
+        except TurnstileVerificationError as error:
+            logger.exception("Turnstile verification is unavailable")
+            raise HTTPException(
+                status_code=503,
+                detail="Login verification is temporarily unavailable",
+            ) from error
+        if not verified:
+            raise HTTPException(
+                status_code=400,
+                detail="Security check failed",
+            )
+    elif settings.FASTAPI_ENV != "development":
+        raise HTTPException(
+            status_code=503,
+            detail="Login verification is not configured",
+        )
+
     user = await user_manager.authenticate(form_data)
     if not user:
         raise HTTPException(status_code=400, detail="Incorrect email or password")
