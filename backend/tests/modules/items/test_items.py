@@ -189,10 +189,12 @@ def test_delete_item_not_enough_permissions(
         ("DELETE", "/items/1"),
     ],
 )
-def test_items_api_is_disabled(client: TestClient, method: str, path: str) -> None:
+def test_items_api_requires_authentication(
+    client: TestClient, method: str, path: str
+) -> None:
     response = client.request(method, f"{settings.API_V1_STR}{path}")
 
-    assert response.status_code == 404
+    assert response.status_code == 401
 
 
 def test_create_item_persists_owner_and_fields(db: Session) -> None:
