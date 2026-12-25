@@ -52,6 +52,14 @@ repos:
         language: unsupported
         pass_filenames: false
 
+      - id: backend-coverage
+        name: backend tests (90% coverage)
+        entry: bash -c 'cd backend && FASTAPI_ENV=development uv run coverage run -m pytest tests/ && uv run coverage report --fail-under=90'
+        language: system
+        pass_filenames: false
+        always_run: true
+        require_serial: true
+
       - id: generate-frontend-sdk
         name: Generate Frontend SDK
         entry: bash ./scripts/generate-client.sh

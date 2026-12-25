@@ -16,12 +16,6 @@ from tests.helpers import random_email, random_lower_string
 from tests.modules.users.user_fixtures import user_authentication_headers
 
 
-@pytest.fixture(autouse=True)
-def configure_login_tests(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.setattr(settings, "FASTAPI_ENV", "development")
-    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", None)
-
-
 def test_get_access_token(client: TestClient) -> None:
     login_data = {
         "username": settings.FIRST_SUPERUSER,
@@ -41,6 +35,26 @@ def test_get_access_token_incorrect_password(client: TestClient) -> None:
     }
     r = client.post(f"{settings.API_V1_STR}/login/access-token", data=login_data)
     assert r.status_code == 400
+
+
+def test_get_access_token_rejects_inactive_user(
+    client: TestClient,
+    db: Session,
+) -> None:
+    email = random_email()
+    password = random_lower_string()
+    create_user(
+        session=db,
+        user_create=UserCreate(email=email, password=password, is_active=False),
+    )
+
+    response = client.post(
+        f"{settings.API_V1_STR}/login/access-token",
+        data={"username": email, "password": password},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Inactive user"
 
 
 def test_get_access_token_requires_turnstile_token(
@@ -206,6 +220,27 @@ def test_recovery_password_user_not_exits(
     }
 
 
+def test_recovery_password_does_not_send_for_inactive_user(
+    client: TestClient,
+    db: Session,
+) -> None:
+    email = random_email()
+    create_user(
+        session=db,
+        user_create=UserCreate(
+            email=email,
+            password=random_lower_string(),
+            is_active=False,
+        ),
+    )
+
+    with patch("app.modules.auth.user_manager.send_email") as send_email:
+        response = client.post(f"{settings.API_V1_STR}/password-recovery/{email}")
+
+    assert response.status_code == 200
+    send_email.assert_not_called()
+
+
 def test_reset_password(client: TestClient, db: Session) -> None:
     email = random_email()
     password = random_lower_string()
@@ -282,6 +317,77 @@ def test_reset_password_invalid_token(
     assert "detail" in response
     assert r.status_code == 400
     assert response["detail"] == "Invalid token"
+
+
+def test_reset_password_with_custom_token_rejects_inactive_user(
+    client: TestClient, db: Session
+) -> None:
+    email = random_email()
+    create_user(
+        session=db,
+        user_create=UserCreate(
+            email=email, password=random_lower_string(), is_active=False
+        ),
+    )
+    token = generate_password_reset_token(email=email)
+
+    response = client.post(
+        f"{settings.API_V1_STR}/reset-password/",
+        json={"new_password": random_lower_string(), "token": token},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Inactive user"
+
+
+def test_reset_password_with_custom_token_rejects_missing_user(
+    client: TestClient,
+) -> None:
+    token = generate_password_reset_token(email=random_email())
+
+    response = client.post(
+        f"{settings.API_V1_STR}/reset-password/",
+        json={"new_password": random_lower_string(), "token": token},
+    )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Invalid token"
+
+
+def test_recover_password_html_content_rejects_missing_user(
+    client: TestClient,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    response = client.post(
+        f"{settings.API_V1_STR}/password-recovery-html-content/{random_email()}",
+        headers=superuser_token_headers,
+    )
+
+    assert response.status_code == 404
+    assert response.json()["detail"] == (
+        "The user with this username does not exist in the system."
+    )
+
+
+def test_recover_password_html_content_returns_reset_email(
+    client: TestClient,
+    db: Session,
+    superuser_token_headers: dict[str, str],
+) -> None:
+    email = random_email()
+    create_user(
+        session=db,
+        user_create=UserCreate(email=email, password=random_lower_string()),
+    )
+
+    response = client.post(
+        f"{settings.API_V1_STR}/password-recovery-html-content/{email}",
+        headers=superuser_token_headers,
+    )
+
+    assert response.status_code == 200
+    assert email in response.text
+    assert "Reset your password" in response.text
 
 
 def test_login_with_bcrypt_password_upgrades_to_argon2(

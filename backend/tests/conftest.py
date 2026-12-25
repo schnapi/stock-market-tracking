@@ -59,6 +59,19 @@ def db(tmp_path_factory: pytest.TempPathFactory) -> Generator[Session]:
         asyncio.run(async_test_engine.dispose())
 
 
+@pytest.fixture(scope="session", autouse=True)
+def configure_authentication_settings() -> Generator[None]:
+    original_fastapi_env = settings.FASTAPI_ENV
+    original_turnstile_secret_key = settings.TURNSTILE_SECRET_KEY
+    settings.FASTAPI_ENV = "development"
+    settings.TURNSTILE_SECRET_KEY = None
+    try:
+        yield
+    finally:
+        settings.FASTAPI_ENV = original_fastapi_env
+        settings.TURNSTILE_SECRET_KEY = original_turnstile_secret_key
+
+
 @pytest.fixture(scope="module")
 def client() -> Generator[TestClient]:
     with TestClient(fastapi_app) as c:

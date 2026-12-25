@@ -5,7 +5,10 @@ from fastapi.testclient import TestClient
 from sqlmodel import Session
 
 from app.core.config import settings
+from app.modules.items.models import Item, ItemCreate
+from app.modules.items.service import create_item
 from tests.modules.items.item_fixtures import create_random_item
+from tests.modules.users.user_fixtures import create_random_user
 
 
 @pytest.mark.skip(reason="Items API is disabled")
@@ -190,3 +193,17 @@ def test_items_api_is_disabled(client: TestClient, method: str, path: str) -> No
     response = client.request(method, f"{settings.API_V1_STR}{path}")
 
     assert response.status_code == 404
+
+
+def test_create_item_persists_owner_and_fields(db: Session) -> None:
+    user = create_random_user(db)
+    assert user.id is not None
+    item_in = ItemCreate(title="Test item", description="Details")
+
+    item = create_item(session=db, item_in=item_in, owner_id=user.id)
+
+    persisted_item = db.get(Item, item.id)
+    assert persisted_item is not None
+    assert persisted_item.owner_id == user.id
+    assert persisted_item.title == item_in.title
+    assert persisted_item.description == item_in.description
