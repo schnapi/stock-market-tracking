@@ -108,9 +108,8 @@ client, auth handling, theme, and notifications.
 - `client/` is generated from the backend OpenAPI schema; regenerate it when
   documented backend endpoints change.
 
-The legacy Items API is disabled and excluded from the OpenAPI schema. Its
-frontend route redirects to `/`; the old Items components remain in the
-repository but are not part of the active UI.
+The Items API (`/api/v1/items`) and frontend `/items` route
+(`features/items/`) are active and covered by backend and Playwright tests.
 
 ## Running and checking
 

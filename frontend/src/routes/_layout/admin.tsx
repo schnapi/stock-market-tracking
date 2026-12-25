@@ -8,7 +8,6 @@ import { columns, type UserTableData } from "@/components/Admin/columns"
 import { DataTable } from "@/components/Common/DataTable"
 import PendingUsers from "@/components/Pending/PendingUsers"
 import useAuth from "@/hooks/useAuth"
-import { clearAccessToken, isUnauthorizedError } from "@/lib/auth"
 
 function getUsersQueryOptions() {
   return {
@@ -20,22 +19,11 @@ function getUsersQueryOptions() {
 
 export const Route = createFileRoute("/_layout/admin")({
   component: Admin,
-  beforeLoad: async () => {
-    try {
-      const { data: user } = await UsersService.readUserMe()
-      if (!user.is_superuser) {
-        throw redirect({
-          to: "/",
-        })
-      }
-    } catch (error) {
-      if (isUnauthorizedError(error)) {
-        clearAccessToken()
-        throw redirect({
-          to: "/login",
-        })
-      }
-      throw error
+  beforeLoad: ({ context }) => {
+    if (!context.currentUser.is_superuser) {
+      throw redirect({
+        to: "/",
+      })
     }
   },
   head: () => ({

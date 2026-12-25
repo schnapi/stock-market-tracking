@@ -20,7 +20,8 @@ export const Route = createFileRoute("/_layout")({
     }
 
     try {
-      await UsersService.readUserMe()
+      const { data: currentUser } = await UsersService.readUserMe()
+      return { currentUser }
     } catch (error) {
       if (isUnauthorizedError(error)) {
         clearAccessToken()
