@@ -27,6 +27,9 @@ updates:
     commit-message:
       prefix: ⬆
     labels: [dependencies, internal]
+    ignore:
+      - dependency-name: email-validator
+        versions: [">=2.4.0"]
     groups:
       python-packages:
         patterns:
