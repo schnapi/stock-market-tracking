@@ -1,12 +1,15 @@
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { createRouter, RouterProvider } from "@tanstack/react-router"
-import { AxiosError } from "axios"
 import { StrictMode } from "react"
 import ReactDOM from "react-dom/client"
 import { client } from "./client/client.gen"
 import { ThemeProvider } from "./components/theme-provider"
 import { Toaster } from "./components/ui/sonner"
-import { getAccessToken, handleUnauthorizedStatus } from "./lib/auth"
+import {
+  getAccessToken,
+  handleUnauthorizedStatus,
+  isUnauthorizedError,
+} from "./lib/auth"
 import "./index.css"
 import { routeTree } from "./routeTree.gen"
 
@@ -16,8 +19,8 @@ client.setConfig({
 })
 
 client.instance.interceptors.response.use(undefined, (error: unknown) => {
-  if (error instanceof AxiosError) {
-    handleUnauthorizedStatus(error.response?.status)
+  if (isUnauthorizedError(error)) {
+    handleUnauthorizedStatus(401)
   }
   return Promise.reject(error)
 })
