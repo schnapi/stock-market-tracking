@@ -1,4 +1,5 @@
 import { useSuspenseQuery } from "@tanstack/react-query"
+import { AxiosError } from "axios"
 import { createFileRoute, redirect } from "@tanstack/react-router"
 import { Suspense } from "react"
 
@@ -8,6 +9,7 @@ import { columns, type UserTableData } from "@/components/Admin/columns"
 import { DataTable } from "@/components/Common/DataTable"
 import PendingUsers from "@/components/Pending/PendingUsers"
 import useAuth from "@/hooks/useAuth"
+import { clearAccessToken } from "@/lib/auth"
 
 function getUsersQueryOptions() {
   return {
@@ -20,11 +22,21 @@ function getUsersQueryOptions() {
 export const Route = createFileRoute("/_layout/admin")({
   component: Admin,
   beforeLoad: async () => {
-    const { data: user } = await UsersService.readUserMe()
-    if (!user.is_superuser) {
-      throw redirect({
-        to: "/",
-      })
+    try {
+      const { data: user } = await UsersService.readUserMe()
+      if (!user.is_superuser) {
+        throw redirect({
+          to: "/",
+        })
+      }
+    } catch (error) {
+      if (error instanceof AxiosError && error.response?.status === 401) {
+        clearAccessToken()
+        throw redirect({
+          to: "/login",
+        })
+      }
+      throw error
     }
   },
   head: () => ({

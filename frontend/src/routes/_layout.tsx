@@ -11,6 +11,10 @@ import {
 import { isLoggedIn } from "@/hooks/useAuth"
 import { clearAccessToken } from "@/lib/auth"
 
+function isUnauthorizedError(error: unknown) {
+  return error instanceof AxiosError && error.response?.status === 401
+}
+
 export const Route = createFileRoute("/_layout")({
   component: Layout,
   beforeLoad: async () => {
@@ -23,7 +27,7 @@ export const Route = createFileRoute("/_layout")({
     try {
       await UsersService.readUserMe()
     } catch (error) {
-      if (error instanceof AxiosError && error.response?.status === 401) {
+      if (isUnauthorizedError(error)) {
         clearAccessToken()
         throw redirect({
           to: "/login",
