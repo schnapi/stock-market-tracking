@@ -14,7 +14,7 @@ from app.modules.items.models import (
     ItemUpdate,
     Message,
 )
-from app.modules.items.service import create_item
+from app.modules.items.service import create_item as create_item_record
 
 router = APIRouter(prefix="/items", tags=["items"])
 
@@ -61,10 +61,10 @@ def read_item(session: SessionDep, current_user: CurrentUser, id: uuid.UUID) -> 
 
 
 @router.post("/", response_model=ItemPublic)
-def create_item_route(
+def create_item(
     *, session: SessionDep, current_user: CurrentUser, item_in: ItemCreate
 ) -> Any:
-    return create_item(session=session, item_in=item_in, owner_id=current_user.id)
+    return create_item_record(session=session, item_in=item_in, owner_id=current_user.id)
 
 
 @router.put("/{id}", response_model=ItemPublic)

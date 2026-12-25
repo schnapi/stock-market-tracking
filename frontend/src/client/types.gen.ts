@@ -35,18 +35,6 @@ export type Body_login_login_access_token = {
 };
 
 /**
- * ErrorModel
- */
-export type ErrorModel = {
-    /**
-     * Detail
-     */
-    detail: string | {
-        [key: string]: string;
-    };
-};
-
-/**
  * HTTPValidationError
  */
 export type HTTPValidationError = {
@@ -54,6 +42,74 @@ export type HTTPValidationError = {
      * Detail
      */
     detail?: Array<ValidationError>;
+};
+
+/**
+ * ItemCreate
+ */
+export type ItemCreate = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * ItemPublic
+ */
+export type ItemPublic = {
+    /**
+     * Title
+     */
+    title: string;
+    /**
+     * Description
+     */
+    description?: string | null;
+    /**
+     * Id
+     */
+    id: string;
+    /**
+     * Owner Id
+     */
+    owner_id: string;
+    /**
+     * Created At
+     */
+    created_at?: string | null;
+};
+
+/**
+ * ItemUpdate
+ */
+export type ItemUpdate = {
+    /**
+     * Title
+     */
+    title?: string | null;
+    /**
+     * Description
+     */
+    description?: string | null;
+};
+
+/**
+ * ItemsPublic
+ */
+export type ItemsPublic = {
+    /**
+     * Data
+     */
+    data: Array<ItemPublic>;
+    /**
+     * Count
+     */
+    count: number;
 };
 
 /**
@@ -134,16 +190,6 @@ export type NewsFindingsPublic = {
      * Count
      */
     count: number;
-};
-
-/**
- * OAuth2AuthorizeResponse
- */
-export type OAuth2AuthorizeResponse = {
-    /**
-     * Authorization Url
-     */
-    authorization_url: string;
 };
 
 /**
@@ -510,80 +556,6 @@ export type WatchlistsPublic = {
      * Count
      */
     count: number;
-};
-
-export type loginOauthGoogleGoogleAuthorizeData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Scopes
-         */
-        scopes?: Array<string>;
-    };
-    url: '/api/v1/login/google/authorize';
-};
-
-export type loginOauthGoogleGoogleAuthorizeErrors = {
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type loginOauthGoogleGoogleAuthorizeError = loginOauthGoogleGoogleAuthorizeErrors[keyof loginOauthGoogleGoogleAuthorizeErrors];
-
-export type loginOauthGoogleGoogleAuthorizeResponses = {
-    /**
-     * Successful Response
-     */
-    200: OAuth2AuthorizeResponse;
-};
-
-export type loginOauthGoogleGoogleAuthorizeResponse = loginOauthGoogleGoogleAuthorizeResponses[keyof loginOauthGoogleGoogleAuthorizeResponses];
-
-export type loginOauthGoogleGoogleCallbackData = {
-    body?: never;
-    path?: never;
-    query?: {
-        /**
-         * Code
-         */
-        code?: string | null;
-        /**
-         * Code Verifier
-         */
-        code_verifier?: string | null;
-        /**
-         * State
-         */
-        state?: string | null;
-        /**
-         * Error
-         */
-        error?: string | null;
-    };
-    url: '/api/v1/login/google/callback';
-};
-
-export type loginOauthGoogleGoogleCallbackErrors = {
-    /**
-     * Bad Request
-     */
-    400: ErrorModel;
-    /**
-     * Validation Error
-     */
-    422: HTTPValidationError;
-};
-
-export type loginOauthGoogleGoogleCallbackError = loginOauthGoogleGoogleCallbackErrors[keyof loginOauthGoogleGoogleCallbackErrors];
-
-export type loginOauthGoogleGoogleCallbackResponses = {
-    /**
-     * Successful Response
-     */
-    200: unknown;
 };
 
 export type loginLoginAccessTokenData = {
@@ -1015,6 +987,155 @@ export type utilsHealthCheckResponses = {
 };
 
 export type utilsHealthCheckResponse = utilsHealthCheckResponses[keyof utilsHealthCheckResponses];
+
+export type itemsReadItemsData = {
+    body?: never;
+    path?: never;
+    query?: {
+        /**
+         * Skip
+         */
+        skip?: number;
+        /**
+         * Limit
+         */
+        limit?: number;
+    };
+    url: '/api/v1/items/';
+};
+
+export type itemsReadItemsErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type itemsReadItemsError = itemsReadItemsErrors[keyof itemsReadItemsErrors];
+
+export type itemsReadItemsResponses = {
+    /**
+     * Successful Response
+     */
+    200: ItemsPublic;
+};
+
+export type itemsReadItemsResponse = itemsReadItemsResponses[keyof itemsReadItemsResponses];
+
+export type itemsCreateItemData = {
+    body: ItemCreate;
+    path?: never;
+    query?: never;
+    url: '/api/v1/items/';
+};
+
+export type itemsCreateItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type itemsCreateItemError = itemsCreateItemErrors[keyof itemsCreateItemErrors];
+
+export type itemsCreateItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: ItemPublic;
+};
+
+export type itemsCreateItemResponse = itemsCreateItemResponses[keyof itemsCreateItemResponses];
+
+export type itemsDeleteItemData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}';
+};
+
+export type itemsDeleteItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type itemsDeleteItemError = itemsDeleteItemErrors[keyof itemsDeleteItemErrors];
+
+export type itemsDeleteItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: Message;
+};
+
+export type itemsDeleteItemResponse = itemsDeleteItemResponses[keyof itemsDeleteItemResponses];
+
+export type itemsReadItemData = {
+    body?: never;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}';
+};
+
+export type itemsReadItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type itemsReadItemError = itemsReadItemErrors[keyof itemsReadItemErrors];
+
+export type itemsReadItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: ItemPublic;
+};
+
+export type itemsReadItemResponse = itemsReadItemResponses[keyof itemsReadItemResponses];
+
+export type itemsUpdateItemData = {
+    body: ItemUpdate;
+    path: {
+        /**
+         * Id
+         */
+        id: string;
+    };
+    query?: never;
+    url: '/api/v1/items/{id}';
+};
+
+export type itemsUpdateItemErrors = {
+    /**
+     * Validation Error
+     */
+    422: HTTPValidationError;
+};
+
+export type itemsUpdateItemError = itemsUpdateItemErrors[keyof itemsUpdateItemErrors];
+
+export type itemsUpdateItemResponses = {
+    /**
+     * Successful Response
+     */
+    200: ItemPublic;
+};
+
+export type itemsUpdateItemResponse = itemsUpdateItemResponses[keyof itemsUpdateItemResponses];
 
 export type watchlistsReadWatchlistsData = {
     body?: never;

@@ -155,7 +155,7 @@ test.describe("News workspace", () => {
 
     await expect(page.getByText("Watchlist created")).toBeVisible()
     await expect(
-      page.getByText("Semiconductors", { exact: true }),
+      page.getByRole("heading", { name: "Semiconductors", exact: true }),
     ).toBeVisible()
     await expect(
       page.getByText("Searching for “TSMC semiconductor supply chain”"),
