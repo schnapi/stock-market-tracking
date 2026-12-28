@@ -7,6 +7,7 @@ from fastapi_users.schemas import BaseUserUpdate
 from sqlmodel import col, func, select
 
 from app.core.db import SessionDep
+from app.core.rate_limit import rate_limit_by_ip
 from app.core.security import verify_password
 from app.modules.auth.dependencies import (
     CurrentUser,
@@ -123,7 +124,11 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
     return Message(message="User deleted successfully")
 
 
-@router.post("/signup", response_model=UserPublic)
+@router.post(
+    "/signup",
+    response_model=UserPublic,
+    dependencies=[Depends(rate_limit_by_ip("5/hour", scope="auth-signup"))],
+)
 async def register_user(user_manager: UserManagerDep, user_in: UserRegister) -> Any:
     try:
         return await user_manager.create(user_in, safe=True)

@@ -10,6 +10,7 @@ from fastapi_users.schemas import BaseUserUpdate
 
 from app.core.config import settings
 from app.core.db import SessionDep
+from app.core.rate_limit import rate_limit_by_ip
 from app.modules.auth.dependencies import (
     CurrentUser,
     get_current_active_superuser,
@@ -61,7 +62,11 @@ else:
     )
 
 
-@router.post("/login/access-token", response_model=Token)
+@router.post(
+    "/login/access-token",
+    response_model=Token,
+    dependencies=[Depends(rate_limit_by_ip("10/minute", scope="auth-login"))],
+)
 async def login_access_token(
     user_manager: UserManagerDep,
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
@@ -107,7 +112,10 @@ def test_token(current_user: CurrentUser) -> Any:
     return current_user
 
 
-@router.post("/password-recovery/{email}")
+@router.post(
+    "/password-recovery/{email}",
+    dependencies=[Depends(rate_limit_by_ip("5/hour", scope="auth-password-recovery"))],
+)
 async def recover_password(email: str, user_manager: UserManagerDep) -> Message:
     try:
         user = await user_manager.get_by_email(email)
@@ -121,7 +129,10 @@ async def recover_password(email: str, user_manager: UserManagerDep) -> Message:
     )
 
 
-@router.post("/reset-password/")
+@router.post(
+    "/reset-password/",
+    dependencies=[Depends(rate_limit_by_ip("10/hour", scope="auth-reset-password"))],
+)
 async def reset_password(body: NewPassword, user_manager: UserManagerDep) -> Message:
     try:
         await user_manager.reset_password(body.token, body.new_password)

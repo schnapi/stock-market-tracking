@@ -2,11 +2,12 @@ import asyncio
 import uuid
 from collections.abc import AsyncIterable
 
-from fastapi import APIRouter, BackgroundTasks, HTTPException
+from fastapi import APIRouter, BackgroundTasks, HTTPException, Request, Response
 from fastapi.sse import EventSourceResponse, ServerSentEvent
 from sqlmodel import Session
 
 from app.core.db import SessionDep, engine
+from app.core.rate_limit import check_rate_limit
 from app.modules.auth.dependencies import CurrentUser
 from app.modules.research.models import (
     NewsFindingPublic,
@@ -34,7 +35,16 @@ def start_research_job(
     session: SessionDep,
     current_user: CurrentUser,
     background_tasks: BackgroundTasks,
+    request: Request,
+    response: Response,
 ) -> ResearchJobPublic:
+    check_rate_limit(
+        key=f"user:{current_user.id}",
+        rule="20/hour",
+        scope="research-jobs",
+        response=response,
+        request=request,
+    )
     watchlist = get_owned_watchlist(
         session=session,
         watchlist_id=watchlist_id,

@@ -2,7 +2,7 @@ import logging
 from pathlib import Path
 
 import sentry_sdk
-from fastapi import FastAPI
+from fastapi import FastAPI, Request
 from fastapi.routing import APIRoute
 from sentry_sdk.integrations.logging import LoggingIntegration
 from starlette.middleware.cors import CORSMiddleware
@@ -42,6 +42,19 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+
+@app.middleware("http")
+async def attach_rate_limit_headers(request: Request, call_next):
+    response = await call_next(request)
+    rate_limit_headers: dict[str, str] | None = getattr(
+        request.state, "rate_limit_headers", None
+    )
+    if rate_limit_headers:
+        for header_name, header_value in rate_limit_headers.items():
+            response.headers.setdefault(header_name, header_value)
+    return response
+
 
 app.include_router(api_router, prefix=settings.API_V1_STR)
 app.frontend("/", directory=FRONTEND_DIR)

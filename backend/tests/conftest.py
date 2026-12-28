@@ -63,13 +63,16 @@ def db(tmp_path_factory: pytest.TempPathFactory) -> Generator[Session]:
 def configure_authentication_settings() -> Generator[None]:
     original_fastapi_env = settings.FASTAPI_ENV
     original_turnstile_secret_key = settings.TURNSTILE_SECRET_KEY
+    original_rate_limit_enabled = settings.RATE_LIMIT_ENABLED
     settings.FASTAPI_ENV = "development"
     settings.TURNSTILE_SECRET_KEY = None
+    settings.RATE_LIMIT_ENABLED = False
     try:
         yield
     finally:
         settings.FASTAPI_ENV = original_fastapi_env
         settings.TURNSTILE_SECRET_KEY = original_turnstile_secret_key
+        settings.RATE_LIMIT_ENABLED = original_rate_limit_enabled
 
 
 @pytest.fixture(scope="module")
