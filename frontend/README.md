@@ -79,6 +79,14 @@ VITE_API_URL=https://my-domain.example.com
 
 Then, when you run the frontend, it will use that URL as the base URL for the API.
 
+## Sentry
+
+Set `VITE_SENTRY_DSN` to enable browser error reporting. Use a separate frontend
+Sentry project; this DSN is public because it is included in the built client.
+Production builds with a frontend DSN also require `SENTRY_ORG`,
+`SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN` to upload source maps. Keep the auth
+token out of `VITE_*` variables and pass it only as a build secret.
+
 ## Code Structure
 
 The frontend code is structured as follows:

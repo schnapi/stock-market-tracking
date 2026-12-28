@@ -77,7 +77,12 @@ services:
       context: .
       dockerfile: backend/Dockerfile
       args:
+        VITE_SENTRY_DSN: ${VITE_SENTRY_DSN:-}
         VITE_TURNSTILE_SITE_KEY: ${VITE_TURNSTILE_SITE_KEY:-}
+        SENTRY_ORG: ${SENTRY_ORG:-}
+        SENTRY_PROJECT: ${SENTRY_PROJECT:-}
+      secrets:
+        - sentry_auth_token
     labels:
       # Enable Traefik for this service
       - traefik.enable=true
@@ -91,3 +96,7 @@ services:
 
 volumes:
   app-db-data:
+
+secrets:
+  sentry_auth_token:
+    environment: SENTRY_AUTH_TOKEN

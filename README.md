@@ -2,6 +2,8 @@
 
 Stock market tracking application with a React frontend and Python API.
 
+![News Radar](./img/news-radar.jpg)
+
 ## Technology
 
 - React, TypeScript, Vite, and Tailwind CSS

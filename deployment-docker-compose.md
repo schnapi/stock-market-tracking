@@ -34,6 +34,9 @@ You can also configure these environment variables as needed:
 * `SMTP_USER`: The SMTP server user.
 * `EMAILS_FROM_EMAIL`: The email account used to send emails.
 * `SENTRY_DSN`: The DSN for Sentry.
+* `VITE_SENTRY_DSN`: The public DSN for a separate frontend Sentry project.
+* `SENTRY_ORG` and `SENTRY_PROJECT`: Sentry organization and frontend project slugs for source-map uploads.
+* `SENTRY_AUTH_TOKEN`: A Sentry auth token used only during the frontend image build to upload source maps.
 * `VITE_TURNSTILE_SITE_KEY`: Cloudflare Turnstile's public site key.
 
 ### Secrets
@@ -86,7 +89,12 @@ To enable emails, add these optional repository variables:
 * `SMTP_USER`
 * `EMAILS_FROM_EMAIL`
 
-To enable Sentry, add the optional `SENTRY_DSN` repository variable.
+To enable backend Sentry, add the optional `SENTRY_DSN` repository variable.
+For frontend error monitoring and source maps, add `VITE_SENTRY_DSN`,
+`SENTRY_ORG`, and `SENTRY_PROJECT` as repository variables, and add
+`SENTRY_AUTH_TOKEN` as a repository secret. Use a separate frontend Sentry
+project; the browser DSN is public by design. The auth token is mounted as a
+BuildKit secret and is never included in the frontend bundle or final image.
 
 Add these repository secrets:
 
@@ -94,6 +102,7 @@ Add these repository secrets:
 * `SECRET_KEY`
 * `FIRST_SUPERUSER_PASSWORD`
 * `TURNSTILE_SECRET_KEY` (Cloudflare Turnstile secret key)
+* `SENTRY_AUTH_TOKEN` (Sentry source-map upload token; needed only when frontend Sentry is enabled)
 
 To use an authenticated email provider, add the optional `SMTP_PASSWORD` repository secret.
 

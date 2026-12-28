@@ -1,3 +1,4 @@
+# syntax=docker/dockerfile:1
 FROM oven/bun:1 AS frontend-build
 
 WORKDIR /app
@@ -12,9 +13,17 @@ RUN bun install
 COPY ./frontend /app/frontend
 
 ARG VITE_API_URL=
+ARG VITE_SENTRY_DSN=
 ARG VITE_TURNSTILE_SITE_KEY=
+ARG SENTRY_ORG=
+ARG SENTRY_PROJECT=
 
-RUN bun run build
+RUN --mount=type=secret,id=sentry_auth_token,required=false \
+    if [ -f /run/secrets/sentry_auth_token ]; then \
+      SENTRY_AUTH_TOKEN="$(cat /run/secrets/sentry_auth_token)" bun run build; \
+    else \
+      bun run build; \
+    fi
 
 
 FROM python:3.14

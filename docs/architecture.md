@@ -37,6 +37,7 @@ flowchart LR
   LLM["Optional OpenAI-compatible<br/>summarization API"]
   SMTP["Optional SMTP server"]
   Google["Optional Google OAuth"]
+  Sentry["Optional Sentry<br/>(frontend + backend projects)"]
 
   SDK -->|"JSON over HTTP<br/>Bearer token"| HTTP
   Research -->|"SSE job events"| Query
@@ -48,6 +49,8 @@ flowchart LR
   Auth -.-> SMTP
   Auth -.-> Google
   Admin --> DB
+  Browser -.->|"errors, traces, logs,<br/>Session Replay"| Sentry
+  API -.->|"errors, traces, logs"| Sentry
 ```
 
 In development, Vite serves the frontend separately from the API. In the
@@ -58,8 +61,11 @@ and Playwright.
 
 ## Backend
 
-`backend/app/main.py` creates the FastAPI app, installs CORS, mounts the API
-under `/api/v1`, serves the built frontend, and configures the admin UI.
+`backend/app/main.py` creates the FastAPI app, initializes Sentry (errors,
+traces, and logs at `SENTRY_LOG_LEVEL`, default `INFO`, via
+`LoggingIntegration`) when `SENTRY_DSN` is configured, installs CORS, mounts
+the API under `/api/v1`, serves the built frontend, and configures the admin
+UI.
 `backend/app/api/main.py` combines feature routers.
 
 | Area | Responsibility |
@@ -91,14 +97,20 @@ LLM summaries, stores findings, and updates job status. The API streams status
 changes to the frontend over server-sent events (SSE). Jobs are in-process,
 not a durable queue; a process restart does not automatically retry them.
 
-Email delivery and Google OAuth are optional integrations. LLM summaries are
-also optional: when the provider is not configured or fails, the backend uses
-an extractive summary.
+Email delivery, Google OAuth, and Sentry monitoring are optional integrations.
+LLM summaries are also optional: when the provider is not configured or fails,
+the backend uses an extractive summary.
 
 ## Frontend
 
 `frontend/src/main.tsx` initializes the router, query cache, generated API
-client, auth handling, theme, and notifications.
+client, auth handling, theme, notifications, and optional Sentry monitoring
+(`@sentry/react` with error handlers, TanStack Router browser tracing, console
+warn/error logs, Session Replay, and privacy-safe `dataCollection` settings
+when `VITE_SENTRY_DSN` is set). When building with `VITE_SENTRY_DSN`,
+`frontend/vite.config.ts` uses `@sentry/bundler-plugins/vite` to upload hidden
+source maps to Sentry and delete them from the build output (requiring
+`SENTRY_ORG`, `SENTRY_PROJECT`, and `SENTRY_AUTH_TOKEN`).
 
 - `routes/` defines public auth pages and authenticated app pages.
 - `features/news/` implements the watchlist and research workspace.

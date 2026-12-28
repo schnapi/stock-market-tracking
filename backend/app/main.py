@@ -1,8 +1,10 @@
+import logging
 from pathlib import Path
 
 import sentry_sdk
 from fastapi import FastAPI
 from fastapi.routing import APIRoute
+from sentry_sdk.integrations.logging import LoggingIntegration
 from starlette.middleware.cors import CORSMiddleware
 
 from app.api.main import api_router
@@ -17,7 +19,15 @@ def custom_generate_unique_id(route: APIRoute) -> str:
 
 
 if settings.SENTRY_DSN and settings.FASTAPI_ENV != "development":
-    sentry_sdk.init(dsn=str(settings.SENTRY_DSN), traces_sample_rate=1.0)
+    sentry_sdk.init(
+        dsn=str(settings.SENTRY_DSN),
+        traces_sample_rate=1.0,
+        integrations=[
+            LoggingIntegration(
+                level=logging.getLevelNamesMapping()[settings.SENTRY_LOG_LEVEL]
+            )
+        ],
+    )
 
 app = FastAPI(
     title=settings.PROJECT_NAME,
