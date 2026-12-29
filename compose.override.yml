@@ -65,6 +65,8 @@ services:
     environment:
       FASTAPI_ENV: "development"
       SQLADMIN_ENABLED: "false"
+      # Disable rate limiting in dev/Playwright so E2E logins from one IP don't hit 429s.
+      RATE_LIMIT_ENABLED: "false"
       SMTP_HOST: "mailpit"
       SMTP_PORT: "1025"
       SMTP_TLS: "false"
