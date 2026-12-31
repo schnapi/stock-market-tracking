@@ -31,6 +31,15 @@ services:
       - POSTGRES_PASSWORD=${POSTGRES_PASSWORD:?Variable not set}
       - POSTGRES_DB=app
 
+  redis:
+    image: redis:7-alpine
+    command: ["redis-server", "--save", "", "--appendonly", "no"]
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      retries: 5
+      timeout: 5s
+
   adminer:
     image: adminer
     depends_on:
@@ -52,6 +61,9 @@ services:
       db:
         condition: service_healthy
         restart: true
+      redis:
+        condition: service_healthy
+        restart: true
     environment:
       PROJECT_NAME: ${PROJECT_NAME:?Variable not set}
       SECRET_KEY: ${SECRET_KEY:?Variable not set}
@@ -66,7 +78,9 @@ services:
       SENTRY_DSN: ${SENTRY_DSN:-}
       SENTRY_LOG_LEVEL: ${SENTRY_LOG_LEVEL:-INFO}
       RATE_LIMIT_ENABLED: ${RATE_LIMIT_ENABLED:-true}
-      RATE_LIMIT_STORAGE_URI: ${RATE_LIMIT_STORAGE_URI:-memory://}
+      RATE_LIMIT_STORAGE_URI: ${RATE_LIMIT_STORAGE_URI:-redis://redis:6379/0}
+      # Trust private proxy networks (e.g., Traefik on the Docker bridge) so client IPs are preserved.
+      FORWARDED_ALLOW_IPS: ${FORWARDED_ALLOW_IPS:-127.0.0.1,::1,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16}
       # Keep idle connections open longer than Traefik's 90-second timeout.
       FASTAPI_TIMEOUT_KEEP_ALIVE: ${FASTAPI_TIMEOUT_KEEP_ALIVE:-100}
 
@@ -93,15 +107,21 @@ services:
       # Define the port inside of the Docker service to use
       - traefik.http.services.backend.loadbalancer.server.port=8000
 
-      # Edge rate limiting across all backend workers (100 req/min, burst 50)
-      - traefik.http.middlewares.backend-ratelimit.ratelimit.average=100
+      # Edge rate limiting across all backend workers for API routes (300 req/min, burst 100)
+      - traefik.http.middlewares.backend-ratelimit.ratelimit.average=300
       - traefik.http.middlewares.backend-ratelimit.ratelimit.period=1m
-      - traefik.http.middlewares.backend-ratelimit.ratelimit.burst=50
+      - traefik.http.middlewares.backend-ratelimit.ratelimit.burst=100
+      # Change TRAEFIK_RATELIMIT_IP_DEPTH (e.g., 1 for Cloudflare) if we add a reverse proxy in front of Traefik.
+      - traefik.http.middlewares.backend-ratelimit.ratelimit.sourcecriterion.ipstrategy.depth=${TRAEFIK_RATELIMIT_IP_DEPTH:-0}
 
-      # Route HTTP traffic for this domain
+      # Route API traffic through edge rate limiting (longer rule takes precedence in Traefik)
+      - traefik.http.routers.backend-api-http.rule=Host(`${DOMAIN:-localhost}`) && PathPrefix(`/api/`)
+      - traefik.http.routers.backend-api-http.entrypoints=http
+      - traefik.http.routers.backend-api-http.middlewares=backend-ratelimit
+
+      # Route frontend and other HTTP traffic for this domain
       - traefik.http.routers.backend-http.rule=Host(`${DOMAIN:-localhost}`)
       - traefik.http.routers.backend-http.entrypoints=http
-      - traefik.http.routers.backend-http.middlewares=backend-ratelimit
 
 volumes:
   app-db-data:

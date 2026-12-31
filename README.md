@@ -15,6 +15,7 @@ Stock market tracking application with a React frontend and Python API.
 ## Development
 
 - Architecture overview: [docs/architecture.md](./docs/architecture.md)
+- Rate limiting: [docs/rate-limiting.md](./docs/rate-limiting.md)
 - Backend setup: [backend/README.md](./backend/README.md)
 - Frontend setup: [frontend/README.md](./frontend/README.md)
 - Development workflow: [development.md](./development.md)

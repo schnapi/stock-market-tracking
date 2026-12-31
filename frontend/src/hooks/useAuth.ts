@@ -17,6 +17,11 @@ const isLoggedIn = () => {
   return getAccessToken() !== null
 }
 
+type SignUpInput = {
+  data: UserRegister
+  turnstileToken: string | null
+}
+
 type LoginInput = {
   data: AccessToken
   turnstileToken: string | null
@@ -35,8 +40,13 @@ const useAuth = () => {
   })
 
   const signUpMutation = useMutation({
-    mutationFn: (data: UserRegister) =>
-      UsersService.registerUser({ body: data }),
+    mutationFn: ({ data, turnstileToken }: SignUpInput) =>
+      UsersService.registerUser({
+        body: data,
+        headers: turnstileToken
+          ? { "X-Turnstile-Token": turnstileToken }
+          : undefined,
+      }),
     onSuccess: () => {
       navigate({ to: "/login" })
     },

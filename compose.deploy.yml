@@ -34,6 +34,9 @@ services:
   db:
     restart: always
 
+  redis:
+    restart: always
+
   adminer:
     restart: always
     labels:
@@ -49,11 +52,16 @@ services:
     environment:
       FRONTEND_HOST: https://${DOMAIN:?Variable not set}
     labels:
-      # Route HTTPS traffic for this domain
+      # Route HTTPS API traffic through edge rate limiting
+      - traefik.http.routers.backend-api-https.rule=Host(`${DOMAIN:?Variable not set}`) && PathPrefix(`/api/`)
+      - traefik.http.routers.backend-api-https.entrypoints=https
+      - traefik.http.routers.backend-api-https.tls=true
+      - traefik.http.routers.backend-api-https.middlewares=backend-ratelimit
+      - traefik.http.routers.backend-api-https.tls.certresolver=le
+      # Route HTTPS frontend and other traffic for this domain
       - traefik.http.routers.backend-https.rule=Host(`${DOMAIN:?Variable not set}`)
       - traefik.http.routers.backend-https.entrypoints=https
       - traefik.http.routers.backend-https.tls=true
-      - traefik.http.routers.backend-https.middlewares=backend-ratelimit
       # Use the Let's Encrypt resolver
       - traefik.http.routers.backend-https.tls.certresolver=le
 

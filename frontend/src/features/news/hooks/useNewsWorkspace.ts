@@ -24,6 +24,7 @@ export function useNewsWorkspace() {
   const { showErrorToast, showSuccessToast } = useCustomToast()
   const [selectedWatchlistId, setSelectedWatchlistId] = useState<string>()
   const [selectedJobId, setSelectedJobId] = useState<string>()
+  const [failedStreamJobId, setFailedStreamJobId] = useState<string>()
 
   const watchlistsQuery = useQuery({
     queryKey: watchlistsKey,
@@ -44,14 +45,33 @@ export function useNewsWorkspace() {
       return newsApi.listJobs(selectedWatchlistForJobs)
     },
     enabled: Boolean(selectedWatchlistForJobs),
-    refetchInterval: (query) =>
-      query.state.data?.data.some(isJobActive) ? 2500 : false,
+    refetchInterval: (query) => {
+      const hasActiveJob = query.state.data?.data.some(isJobActive) ?? false
+      if (!hasActiveJob) return false
+      const currentSelected =
+        query.state.data?.data.find((job) => job.id === selectedJobId) ??
+        query.state.data?.data[0]
+      // Rely on SSE while it is connected for the active selected job; fall back to polling on failure or for background jobs.
+      if (
+        currentSelected &&
+        isJobActive(currentSelected) &&
+        failedStreamJobId !== currentSelected.id
+      ) {
+        return false
+      }
+      return 5000
+    },
   })
   const jobs = jobsQuery.data?.data ?? []
   const selectedJob = jobs.find((job) => job.id === selectedJobId) ?? jobs[0]
   const selectedJobForFindings = selectedJob?.id
   const activeJobIdForStream =
     selectedJob && isJobActive(selectedJob) ? selectedJob.id : undefined
+  const shouldPollFindings = Boolean(
+    selectedJob &&
+      isJobActive(selectedJob) &&
+      failedStreamJobId === selectedJob.id,
+  )
 
   const findingsQuery = useQuery({
     queryKey: findingsKey(selectedJobForFindings ?? ""),
@@ -62,7 +82,7 @@ export function useNewsWorkspace() {
       return newsApi.listFindings(selectedJobForFindings)
     },
     enabled: Boolean(selectedJobForFindings),
-    refetchInterval: selectedJob && isJobActive(selectedJob) ? 3000 : false,
+    refetchInterval: shouldPollFindings ? 5000 : false,
   })
 
   const createMutation = useMutation({
@@ -128,10 +148,15 @@ export function useNewsWorkspace() {
     if (!activeJobIdForStream) return
 
     const controller = new AbortController()
+    let sawTerminalStatus = false
+    let lastInvalidatedProgress = 0
     void streamResearchJob(
       activeJobIdForStream,
       controller.signal,
       (updatedJob) => {
+        setFailedStreamJobId((current) =>
+          current === updatedJob.id ? undefined : current,
+        )
         queryClient.setQueryData(
           jobsKey(updatedJob.watchlist_id),
           (current: ResearchJobsPublic | undefined) => {
@@ -148,20 +173,36 @@ export function useNewsWorkspace() {
           },
         )
         if (!isJobActive(updatedJob)) {
+          sawTerminalStatus = true
+          void queryClient.invalidateQueries({
+            queryKey: findingsKey(updatedJob.id),
+          })
+        } else if (
+          updatedJob.progress > 45 &&
+          updatedJob.progress > lastInvalidatedProgress
+        ) {
+          lastInvalidatedProgress = updatedJob.progress
           void queryClient.invalidateQueries({
             queryKey: findingsKey(updatedJob.id),
           })
         }
       },
-    ).catch((error: unknown) => {
-      if (
-        error instanceof Error &&
-        error.name !== "AbortError" &&
-        !controller.signal.aborted
-      ) {
-        showErrorToast(`${error.message}. Status will continue refreshing.`)
-      }
-    })
+    )
+      .then(() => {
+        if (!controller.signal.aborted && !sawTerminalStatus) {
+          setFailedStreamJobId(activeJobIdForStream)
+        }
+      })
+      .catch((error: unknown) => {
+        if (
+          error instanceof Error &&
+          error.name !== "AbortError" &&
+          !controller.signal.aborted
+        ) {
+          setFailedStreamJobId(activeJobIdForStream)
+          showErrorToast(`${error.message}. Status will continue refreshing.`)
+        }
+      })
 
     return () => controller.abort()
   }, [activeJobIdForStream, queryClient, showErrorToast])

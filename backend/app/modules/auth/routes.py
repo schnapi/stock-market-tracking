@@ -23,7 +23,7 @@ from app.modules.auth.password_reset import (
     verify_password_reset_token,
 )
 from app.modules.auth.turnstile import (
-    TurnstileVerificationError,
+    require_turnstile_verification,
     verify_turnstile_token,
 )
 from app.modules.auth.user_manager import (
@@ -72,32 +72,12 @@ async def login_access_token(
     form_data: Annotated[OAuth2PasswordRequestForm, Depends()],
     request: Request,
 ) -> Response:
-    secret_key = settings.TURNSTILE_SECRET_KEY
-    if secret_key:
-        turnstile_token = request.headers.get("X-Turnstile-Token")
-        if not turnstile_token:
-            raise HTTPException(
-                status_code=400,
-                detail="Please complete the security check",
-            )
-        try:
-            verified = await verify_turnstile_token(turnstile_token, secret_key)
-        except TurnstileVerificationError as error:
-            logger.exception("Turnstile verification is unavailable")
-            raise HTTPException(
-                status_code=503,
-                detail="Login verification is temporarily unavailable",
-            ) from error
-        if not verified:
-            raise HTTPException(
-                status_code=400,
-                detail="Security check failed",
-            )
-    elif settings.FASTAPI_ENV != "development":
-        raise HTTPException(
-            status_code=503,
-            detail="Login verification is not configured",
-        )
+    await require_turnstile_verification(
+        request,
+        unavailable_detail="Login verification is temporarily unavailable",
+        unconfigured_detail="Login verification is not configured",
+        verifier=verify_turnstile_token,
+    )
 
     user = await user_manager.authenticate(form_data)
     if not user:

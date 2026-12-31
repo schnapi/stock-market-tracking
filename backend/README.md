@@ -16,9 +16,9 @@ $ cp .env.example .env
 Replace the placeholder passwords and secret key for local use. The root
 `.env` is ignored by Git; CI workflows use disposable test-only values.
 
-### Login verification
+### Login and sign-up verification
 
-The login page supports Cloudflare Turnstile. To enable it, set
+The login and sign-up pages support Cloudflare Turnstile. To enable it, set
 `VITE_TURNSTILE_SITE_KEY` to the public site key and `TURNSTILE_SECRET_KEY` to
 the secret key. Keep the secret in the backend environment only. The site key
 is embedded in the frontend when it is built, so rebuild the backend image
@@ -37,9 +37,9 @@ VITE_TURNSTILE_SITE_KEY=1x00000000000000000000AA
 ```
 
 These keys are for testing only; do not use them in production. If keys are
-omitted, development login remains available without Turnstile. Outside
-development, password login fails closed until `TURNSTILE_SECRET_KEY` is
-configured.
+omitted, development login and sign-up remain available without Turnstile.
+Outside development, password login and sign-up fail closed until
+`TURNSTILE_SECRET_KEY` is configured.
 
 Run the backend locally and connect it to PostgreSQL in Docker Compose.
 

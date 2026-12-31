@@ -1,13 +1,15 @@
 import uuid
 from datetime import UTC, datetime, timedelta
-from unittest.mock import patch
+from unittest.mock import AsyncMock, patch
 
 import jwt
+import pytest
 from fastapi.testclient import TestClient
 from sqlmodel import Session, select
 
 from app.core.config import settings
 from app.core.security import verify_password
+from app.modules.auth.turnstile import TurnstileVerificationError
 from app.modules.users.models import User, UserCreate
 from app.modules.users.service import create_user, get_user_by_email
 from app.modules.watchlists.defaults import DEFAULT_WATCHLISTS
@@ -382,6 +384,113 @@ def test_register_user_already_exists_error(client: TestClient) -> None:
     )
     assert r.status_code == 400
     assert r.json()["detail"] == "The user with this email already exists in the system"
+
+
+def test_register_user_requires_turnstile_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock()
+    data = {
+        "email": random_email(),
+        "password": random_lower_string(),
+        "full_name": random_lower_string(),
+    }
+
+    with patch("app.modules.users.routes.verify_turnstile_token", verify_token):
+        response = client.post(f"{settings.API_V1_STR}/users/signup", json=data)
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Please complete the security check"
+    verify_token.assert_not_awaited()
+
+
+def test_register_user_rejects_invalid_turnstile_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock(return_value=False)
+    data = {
+        "email": random_email(),
+        "password": random_lower_string(),
+        "full_name": random_lower_string(),
+    }
+
+    with patch("app.modules.users.routes.verify_turnstile_token", verify_token):
+        response = client.post(
+            f"{settings.API_V1_STR}/users/signup",
+            json=data,
+            headers={"X-Turnstile-Token": "invalid-token"},
+        )
+
+    assert response.status_code == 400
+    assert response.json()["detail"] == "Security check failed"
+    verify_token.assert_awaited_once_with("invalid-token", "test-secret")
+
+
+def test_register_user_turnstile_error_fails_closed(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock(side_effect=TurnstileVerificationError)
+    data = {
+        "email": random_email(),
+        "password": random_lower_string(),
+        "full_name": random_lower_string(),
+    }
+
+    with patch("app.modules.users.routes.verify_turnstile_token", verify_token):
+        response = client.post(
+            f"{settings.API_V1_STR}/users/signup",
+            json=data,
+            headers={"X-Turnstile-Token": "test-token"},
+        )
+
+    assert response.status_code == 503
+    assert (
+        response.json()["detail"] == "Sign-up verification is temporarily unavailable"
+    )
+
+
+def test_register_user_rejects_unconfigured_production_captcha(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", None)
+    monkeypatch.setattr(settings, "FASTAPI_ENV", None)
+    data = {
+        "email": random_email(),
+        "password": random_lower_string(),
+        "full_name": random_lower_string(),
+    }
+
+    response = client.post(f"{settings.API_V1_STR}/users/signup", json=data)
+
+    assert response.status_code == 503
+    assert response.json()["detail"] == "Sign-up verification is not configured"
+
+
+def test_register_user_with_valid_turnstile_token(
+    client: TestClient, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    monkeypatch.setattr(settings, "TURNSTILE_SECRET_KEY", "test-secret")
+    verify_token = AsyncMock(return_value=True)
+    email = random_email()
+    data = {
+        "email": email,
+        "password": random_lower_string(),
+        "full_name": random_lower_string(),
+    }
+
+    with patch("app.modules.users.routes.verify_turnstile_token", verify_token):
+        response = client.post(
+            f"{settings.API_V1_STR}/users/signup",
+            json=data,
+            headers={"X-Turnstile-Token": "valid-token"},
+        )
+
+    assert response.status_code == 200
+    assert response.json()["email"] == email
+    verify_token.assert_awaited_once_with("valid-token", "test-secret")
 
 
 def test_update_user(

@@ -1,7 +1,7 @@
 import uuid
 from typing import Any
 
-from fastapi import APIRouter, Depends, HTTPException
+from fastapi import APIRouter, Depends, HTTPException, Request
 from fastapi_users.exceptions import UserAlreadyExists
 from fastapi_users.schemas import BaseUserUpdate
 from sqlmodel import col, func, select
@@ -12,6 +12,10 @@ from app.core.security import verify_password
 from app.modules.auth.dependencies import (
     CurrentUser,
     get_current_active_superuser,
+)
+from app.modules.auth.turnstile import (
+    require_turnstile_verification,
+    verify_turnstile_token,
 )
 from app.modules.auth.user_manager import UserManagerDep
 from app.modules.users.models import (
@@ -129,7 +133,17 @@ def delete_user_me(session: SessionDep, current_user: CurrentUser) -> Message:
     response_model=UserPublic,
     dependencies=[Depends(rate_limit_by_ip("5/hour", scope="auth-signup"))],
 )
-async def register_user(user_manager: UserManagerDep, user_in: UserRegister) -> Any:
+async def register_user(
+    request: Request,
+    user_manager: UserManagerDep,
+    user_in: UserRegister,
+) -> Any:
+    await require_turnstile_verification(
+        request,
+        unavailable_detail="Sign-up verification is temporarily unavailable",
+        unconfigured_detail="Sign-up verification is not configured",
+        verifier=verify_turnstile_token,
+    )
     try:
         return await user_manager.create(user_in, safe=True)
     except UserAlreadyExists as exc:

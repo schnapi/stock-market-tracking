@@ -4,9 +4,11 @@ import {
   Link as RouterLink,
   redirect,
 } from "@tanstack/react-router"
+import { useState } from "react"
 import { useForm } from "react-hook-form"
 import { z } from "zod"
 import { AuthLayout } from "@/components/Common/AuthLayout"
+import { TurnstileWidget } from "@/components/Common/TurnstileWidget"
 import {
   Form,
   FormControl,
@@ -59,6 +61,9 @@ export const Route = createFileRoute("/signup")({
 
 function SignUp() {
   const { signUpMutation } = useAuth()
+  const [turnstileToken, setTurnstileToken] = useState<string | null>(null)
+  const [turnstileResetKey, setTurnstileResetKey] = useState(0)
+  const turnstileSiteKey = import.meta.env.VITE_TURNSTILE_SITE_KEY
   const form = useForm<FormData>({
     resolver: zodResolver(formSchema),
     mode: "onBlur",
@@ -76,7 +81,17 @@ function SignUp() {
 
     // exclude confirm_password from submission data
     const { confirm_password: _confirm_password, ...submitData } = data
-    signUpMutation.mutate(submitData)
+    signUpMutation.mutate(
+      { data: submitData, turnstileToken },
+      {
+        onSettled: () => {
+          if (turnstileSiteKey) {
+            setTurnstileToken(null)
+            setTurnstileResetKey((key) => key + 1)
+          }
+        },
+      },
+    )
   }
 
   return (
@@ -165,10 +180,19 @@ function SignUp() {
               )}
             />
 
+            {turnstileSiteKey && (
+              <TurnstileWidget
+                key={turnstileResetKey}
+                siteKey={turnstileSiteKey}
+                onToken={setTurnstileToken}
+              />
+            )}
+
             <LoadingButton
               type="submit"
               className="w-full"
               loading={signUpMutation.isPending}
+              disabled={Boolean(turnstileSiteKey && !turnstileToken)}
             >
               Sign Up
             </LoadingButton>
