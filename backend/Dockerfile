@@ -26,7 +26,7 @@ RUN --mount=type=secret,id=sentry_auth_token,required=false \
     fi
 
 
-FROM python:3.14
+FROM python:3.15
 
 ENV PYTHONUNBUFFERED=1
 
