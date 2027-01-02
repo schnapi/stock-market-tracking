@@ -59,6 +59,12 @@ jobs:
         run: bun ci
       - name: Run prek - pre-commit
         id: precommit
+        env:
+          PROJECT_NAME: Stock Market Tracking
+          SECRET_KEY: ci-only-secret-key-at-least-32-bytes
+          DATABASE_URL: postgresql://postgres:github-actions@localhost:5432/app
+          FIRST_SUPERUSER: admin@example.com
+          FIRST_SUPERUSER_PASSWORD: ci-only-password
         run: uv run prek run --from-ref origin/${GITHUB_BASE_REF} --to-ref HEAD --show-diff-on-failure
         continue-on-error: true
       - name: Check for changes
